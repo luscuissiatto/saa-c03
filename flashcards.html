@@ -17,6 +17,7 @@
 .meter .track{flex:1;height:6px;background:var(--soft)}
 .meter i{display:block;height:100%;background:var(--red);transition:width .4s}
 .meter b{color:var(--ink);font-variant-numeric:tabular-nums}
+.duelink{font-weight:600;color:var(--red-ink);white-space:nowrap}
 .stage{display:grid;grid-template-columns:clamp(70px,13vw,140px) minmax(0,1fr);gap:clamp(14px,3vw,32px);margin-top:26px}
 .num{font-stretch:125%;font-weight:800;font-size:clamp(60px,11vw,120px);line-height:.85;color:var(--red);text-align:right;font-variant-numeric:tabular-nums}
 .num small{display:block;font-size:15px;font-stretch:100%;font-weight:600;color:var(--mut);margin-top:10px;line-height:1.3}
@@ -58,6 +59,8 @@
   <a class="brand" href="index.html">SAA-C03 <b>·</b> estudo rápido</a>
   <nav class="nav" aria-label="Seções">
     <a href="index.html">Início</a>
+    <a href="plano.html">Plano</a>
+    <a href="resumos.html">Resumos</a>
     <a href="aulas.html">Aulas</a>
     <a href="flashcards.html" id="navF">Flashcards</a>
     <a href="flashcards.html#quiz" id="navQ">Quiz</a>
@@ -85,13 +88,15 @@
     <select class="sel" id="todo" aria-label="Situação">
       <option value="all">Todos</option>
       <option value="todo">Só os que ainda erro</option>
+      <option value="new">Novos e os que errei</option>
+      <option value="due" id="dueOpt">Revisão de hoje</option>
     </select>
     <div class="sp">
       <button class="btn" id="shuffle">Embaralhar</button>
       <button class="btn" id="reset">Zerar progresso</button>
     </div>
   </div>
-  <div class="meter"><span><b id="known">0</b> de <b id="total">0</b> dominados</span><div class="track"><i id="fill" style="width:0"></i></div></div>
+  <div class="meter"><span><b id="known">0</b> de <b id="total">0</b> dominados</span><div class="track"><i id="fill" style="width:0"></i></div><a href="plano.html" id="due" class="duelink"></a></div>
 
   <div id="main" aria-live="polite"></div>
 </main>
@@ -101,6 +106,7 @@
   <p>O progresso fica salvo só neste navegador.</p>
 </footer>
 <script src="assets/cards.js"></script>
+<script src="assets/study.js"></script>
 <script src="assets/flashcards.js"></script>
 </body>
 </html>

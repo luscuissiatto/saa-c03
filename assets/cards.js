@@ -3,6 +3,7 @@
 window.CARDS = [
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Qual serviço guarda credenciais de banco RDS/Aurora com rotação automática e MENOR esforço?",
   "opcoes": [
    "Parameter Store SecureString + Lambda",
@@ -16,6 +17,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como acessar centenas de EC2 com segurança, sem chaves SSH compartilhadas?",
   "opcoes": [
    "STS gerando chaves SSH temporárias",
@@ -29,6 +31,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Qual serviço escaneia as instâncias EC2 em busca de vulnerabilidades de software?",
   "opcoes": [
    "GuardDuty",
@@ -42,6 +45,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Qual serviço aplica patches em uma frota de EC2 com agendamento e relatório de conformidade?",
   "opcoes": [
    "Systems Manager Patch Manager",
@@ -55,6 +59,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Qual dupla rastreia mudanças de configuração e mostra QUEM fez cada alteração?",
   "opcoes": [
    "Config + CloudTrail",
@@ -68,6 +73,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "O Cognito já autentica o usuário. O que dá a ele credenciais AWS para ler um bucket S3?",
   "opcoes": [
    "Mudar a ACL do bucket",
@@ -81,6 +87,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como garantir que todo objeto enviado ao S3 seja criptografado em repouso?",
   "opcoes": [
    "Negar PutObject sem aws:SecureTransport",
@@ -94,6 +101,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Um API Gateway privado chama outra API pela internet em vez de pela VPC. Que tipo de endpoint resolve?",
   "opcoes": [
    "Gateway endpoint",
@@ -107,6 +115,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "desempenho",
   "pergunta": "Qual solução minimiza latência e perda de pacotes para um jogo multiplayer com UDP em 8 regiões?",
   "opcoes": [
    "CloudFront com UDP",
@@ -120,6 +129,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "desempenho",
   "pergunta": "Como posicionar as EC2 de um banco em memória para máxima taxa de transferência e mínimo custo de transferência?",
   "opcoes": [
    "Partition placement group em várias AZs",
@@ -133,6 +143,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "desempenho",
   "pergunta": "Como redimensionar imagens dinamicamente atrás do CloudFront com MENOR sobrecarga?",
   "opcoes": [
    "Política de cabeçalhos de resposta do CloudFront",
@@ -146,6 +157,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "custo",
   "pergunta": "Como reduzir o custo de transferência de downloads do S3 para clientes nos EUA e na Europa, mantendo o controle de acesso?",
   "opcoes": [
    "S3 Transfer Acceleration",
@@ -159,6 +171,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Como processar mensagens SQS de até 50 MB com o MENOR número de mudanças no código (Java)?",
   "opcoes": [
    "Aumentar o limite do SQS",
@@ -172,6 +185,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Como montar um workflow orientado a eventos, distribuído e serverless, com MENOR sobrecarga?",
   "opcoes": [
    "Step Functions + EC2",
@@ -185,6 +199,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Como separar mensagens por tipo, sem perder nenhuma, com cada backend lendo da sua própria fila?",
   "opcoes": [
    "Um Kinesis Data Stream por tipo",
@@ -198,6 +213,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Como garantir que um pico repentino de pedidos processados de forma assíncrona não perca nenhum pedido?",
   "opcoes": [
    "Auto Scaling por tráfego de rede",
@@ -211,6 +227,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Leitores de crachá enviam mensagens via HTTPS. Qual arquitetura serverless e altamente disponível recebe e processa essas mensagens?",
   "opcoes": [
    "Route 53 → Lambda → DynamoDB",
@@ -224,6 +241,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "resiliente",
   "pergunta": "Qual a solução de DR entre regiões para MySQL com MENOR sobrecarga operacional?",
   "opcoes": [
    "RDS Multi-AZ",
@@ -237,6 +255,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "resiliente",
   "pergunta": "Como fazer backup diário da configuração da EC2 e dos dados, recuperável em outra região?",
   "opcoes": [
    "AWS Backup com os volumes EBS como recurso",
@@ -250,6 +269,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "resiliente",
   "pergunta": "Qual dupla dá alta disponibilidade ao RDS e tira os relatórios do primário?",
   "opcoes": [
    "Multi-AZ + RDS Proxy",
@@ -263,6 +283,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Qual serviço migra 30 TB em 5 dias por um link de 1 Gbps compartilhado, controlando a banda usada?",
   "opcoes": [
    "DataSync",
@@ -276,6 +297,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Como um cliente baixa arquivos do S3 por SFTP com login do Active Directory, sem mudar o app?",
   "opcoes": [
    "Transfer Family (SFTP) com AD",
@@ -289,6 +311,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Qual opção de storage iSCSI mantém no local só os dados acessados recentemente?",
   "opcoes": [
    "Volume Gateway com volumes armazenados",
@@ -302,6 +325,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Onde rodar um job em lote de 64 vCPUs e 512 GiB, a cada hora, com MENOR sobrecarga?",
   "opcoes": [
    "Lambda",
@@ -315,6 +339,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Qual política de escalabilidade provisiona capacidade antes de jobs semanais quando ninguém analisa as tendências?",
   "opcoes": [
    "Escalabilidade agendada",
@@ -328,6 +353,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Qual dupla otimiza o custo no S3 com acesso inconsistente após 30 dias, alta disponibilidade e uploads multipart?",
   "opcoes": [
    "One Zone-IA + limpar marcadores de exclusão",
@@ -341,6 +367,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Como identificar buckets S3 pouco ou nunca acessados com MENOR sobrecarga?",
   "opcoes": [
    "CloudTrail + CloudWatch Logs",
@@ -354,6 +381,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Qual armazenamento compartilhado usar para o código do servidor em instâncias EC2 Windows?",
   "opcoes": [
    "EFS",
@@ -367,6 +395,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "seguro",
   "pergunta": "Como dar permissão por COLUNA a dados do data lake e do Aurora no QuickSight com MENOR sobrecarga?",
   "opcoes": [
    "Glue Studio + política IAM",
@@ -380,6 +409,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Como ingerir dados JSON com consulta quase em tempo real e perda mínima de dados?",
   "opcoes": [
    "Kinesis Data Streams + Data Analytics (Flink)",
@@ -393,6 +423,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como proteger contra injeção de SQL um app que roda atrás de um ALB?",
   "opcoes": [
    "Inspector bloqueando as tentativas",
@@ -406,6 +437,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Qual opção dá a máxima economia em 3 anos permitindo trocar família e tamanho das instâncias?",
   "opcoes": [
    "Zonal Reserved Instances",
@@ -419,6 +451,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como compartilhar com outra conta um snapshot do Aurora criptografado com chave KMS do cliente?",
   "opcoes": [
    "Copiar para um snapshot sem criptografia",
@@ -432,6 +465,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "resiliente",
   "pergunta": "Qual solução de DR para um volume iSCSI de centenas de TB mantém acesso local imediato a todos os arquivos?",
   "opcoes": [
    "Tape Gateway",
@@ -445,6 +479,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Qual serviço transfere grandes volumes periodicamente entre sistemas NFS em duas regiões?",
   "opcoes": [
    "Servidor SFTP no EC2",
@@ -458,6 +493,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Qual modo de capacidade do DynamoDB usar para carga constante e previsível, dentro do orçamento?",
   "opcoes": [
    "On-demand com capacidade reservada",
@@ -471,6 +507,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como criptografar dados em repouso no RDS?",
   "opcoes": [
    "Chave no Secrets Manager",
@@ -484,6 +521,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Como escalar tarefas do ECS no Fargate conforme CPU e memória?",
   "opcoes": [
    "Lambda acionada por alarme",
@@ -497,6 +535,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "resiliente",
   "pergunta": "Como acabar com os timeouts de conexão entre Lambda e RDS nos picos, com o mínimo de mudança no código?",
   "opcoes": [
    "Reduzir a concorrência do Lambda",
@@ -510,6 +549,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "seguro",
   "pergunta": "Como entregar conteúdo só a usuários autorizados de um app móvel com milhões de usuários?",
   "opcoes": [
    "Client VPN",
@@ -523,6 +563,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "custo",
   "pergunta": "Um script em EC2 faz polling no SQS. Como reduzir custo e acompanhar o volume crescente de mensagens?",
   "opcoes": [
    "EventBridge desligando a instância",
@@ -536,6 +577,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como permitir que EC2 em sub-rede privada acessem só as URLs de repositórios aprovados?",
   "opcoes": [
    "WAF com intervalos de IP",
@@ -549,6 +591,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Qual armazenamento compartilhado e totalmente gerenciado atende clientes SMB?",
   "opcoes": [
    "EC2 Windows com compartilhamento",
@@ -562,6 +605,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como garantir que dados de saúde (PHI) no S3 sejam criptografados em trânsito e em repouso, com a chave gerenciada pela equipe?",
   "opcoes": [
    "ACM associado ao S3 + SSE-KMS",
@@ -575,6 +619,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Qual dupla resolve vídeos brutos travando no celular, com máximo desempenho e menor sobrecarga?",
   "opcoes": [
    "CloudFront + Elastic Transcoder",
@@ -588,6 +633,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Um app COTS lê só Redshift e S3 e não processa os CSVs de um app legado. Como resolver com MENOR sobrecarga?",
   "opcoes": [
    "Lambda + DynamoDB",
@@ -601,6 +647,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "desempenho",
   "pergunta": "As read replicas do RDS MySQL atrasam nos picos. Como reduzir o lag com pouca mudança no código?",
   "opcoes": [
    "DynamoDB",
@@ -614,6 +661,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Qual classe usar para 75% dos dados que ficam raramente acessados após 30 dias, com acesso imediato e mesma disponibilidade?",
   "opcoes": [
    "One Zone-IA imediatamente",
@@ -627,6 +675,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "desempenho",
   "pergunta": "Qual combinação dá autenticação serverless e global, com a menor latência de login, para menos de 100 usuários?",
   "opcoes": [
    "Directory Service + Lambda@Edge + Beanstalk",
@@ -640,6 +689,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "custo",
   "pergunta": "Qual banco gerenciado e altamente disponível é o mais barato para 1 TB, com pico de 1.000 IOPS e folga para o dobro?",
   "opcoes": [
    "RDS Multi-AZ com io2 Block Express",
@@ -653,6 +703,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Qual gateway leva um NAS com compartilhamentos SMB e NFS para o S3 com lifecycle, sem mudar nada nas estações?",
   "opcoes": [
    "Tape Gateway",
@@ -666,6 +717,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "seguro",
   "pergunta": "Como dar acesso seguro a arquivos Windows confidenciais para funcionários remotos, com o servidor local sem espaço?",
   "opcoes": [
    "FSx for Windows + AD local + Client VPN",
@@ -679,6 +731,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Como reduzir ao mínimo a latência de inicialização de instâncias criadas a partir de uma AMI grande?",
   "opcoes": [
    "register-image + Step Functions",
@@ -692,6 +745,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Como avisar o usuário na hora que a imagem chegou, se a miniatura leva até 60 s para ficar pronta?",
   "opcoes": [
    "Lambda gerando e avisando",
@@ -705,6 +759,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Como migrar 20 TB em 30 dias com um link de 15 Mbps limitado a 70% de uso?",
   "opcoes": [
    "S3 Transfer Acceleration",
@@ -718,6 +773,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "custo",
   "pergunta": "Qual serviço usar para um MySQL com acesso infrequente, pouca indisponibilidade e sem escolher tipo de instância?",
   "opcoes": [
    "Aurora MySQL",
@@ -731,6 +787,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "resiliente",
   "pergunta": "A CPU vai a 100% todo dia 1º à meia-noite por causa do lote mensal. Qual política de escalabilidade evita isso?",
   "opcoes": [
    "Escalabilidade simples por CPU",
@@ -744,6 +801,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "desempenho",
   "pergunta": "Como reduzir a latência do conteúdo estático (S3) e dinâmico (ALB) de um app global, com o mínimo de peças?",
   "opcoes": [
    "CloudFront para o ALB + Global Accelerator para o S3",
@@ -757,6 +815,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Qual armazenamento usar para arquivos de dezenas de GB a centenas de TB, em sistema de arquivos padrão, que escale sozinho e seja altamente disponível?",
   "opcoes": [
    "EBS com EC2 em Auto Scaling",
@@ -770,6 +829,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Como trazer dados de várias fontes SaaS para o S3 com MENOR sobrecarga, tirando essa carga do EC2?",
   "opcoes": [
    "Auto Scaling nas EC2",
@@ -783,6 +843,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "seguro",
   "pergunta": "Como inspecionar todo o tráfego de entrada com um firewall virtual de terceiros (Marketplace), com MENOR sobrecarga?",
   "opcoes": [
    "NLB na sub-rede pública",
@@ -796,6 +857,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como aplicar um patch de software de terceiros em 1.000 EC2 o MAIS RÁPIDO possível?",
   "opcoes": [
    "Systems Manager Run Command com um comando personalizado",
@@ -809,6 +871,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como dar a um gerente sem conta AWS acesso a um dashboard do CloudWatch, seguindo o menor privilégio?",
   "opcoes": [
    "Bastion com RDP",
@@ -822,6 +885,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Como migrar 70 TB de vídeos para o S3 o mais rápido possível usando a MENOR largura de banda de rede?",
   "opcoes": [
    "Direct Connect + S3 File Gateway",
@@ -835,6 +899,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Que serviço substitui na VPC um servidor on-premises de inspeção e filtragem de tráfego?",
   "opcoes": [
    "AWS Network Firewall",
@@ -848,6 +913,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Como clonar volumes EBS de produção para teste o mais rápido possível, com I/O alto desde o primeiro acesso?",
   "opcoes": [
    "Restaurar em instance store",
@@ -861,6 +927,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Como comparar 2 meses de custo do EC2 por tipo de instância, com o menor esforço?",
   "opcoes": [
    "Cost and Usage Report + QuickSight",
@@ -874,6 +941,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "resiliente",
   "pergunta": "Como levar usuários de um VoIP com UDP para a região de menor latência, com failover automático entre regiões?",
   "opcoes": [
    "NLB + Route 53 por latência + CloudFront",
@@ -887,6 +955,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Como fazer consultas simples e sob demanda em logs JSON no S3, com o mínimo de mudança?",
   "opcoes": [
    "CloudWatch Logs",
@@ -900,6 +969,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Como gerar todos os dias um relatório HTML a partir de uma API e enviar para vários e-mails (dupla)?",
   "opcoes": [
    "EventBridge agendado + Lambda consultando a API, e SES enviando o e-mail",
@@ -913,6 +983,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "seguro",
   "pergunta": "Como visualizar dados do S3 e do RDS, com acesso total para a gerência e acesso limitado para o resto da empresa?",
   "opcoes": [
    "Glue ETL + políticas de bucket",
@@ -926,6 +997,7 @@ window.CARDS = [
  },
  {
   "tema": "DR e bancos",
+  "dominio": "desempenho",
   "pergunta": "Inserts lentos no RDS MySQL com 2 TB de gp2 e milhões de escritas por dia. O problema é o armazenamento. O que resolve?",
   "opcoes": [
    "Instância otimizada para memória",
@@ -939,6 +1011,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "resiliente",
   "pergunta": "Como garantir capacidade de EC2 em 3 AZs específicas por apenas 1 semana?",
   "opcoes": [
    "Reserved Instances regionais",
@@ -952,6 +1025,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "desempenho",
   "pergunta": "Como compartilhar milhões de transações em tempo quase real com vários apps internos, removendo dados sensíveis antes de gravar no DynamoDB?",
   "opcoes": [
    "Lotes no S3 + Lambda",
@@ -965,6 +1039,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Uma Lambda assinada a um tópico SNS perde dados quando há falha de rede. Como garantir que tudo seja ingerido (dupla)?",
   "opcoes": [
    "Assinar uma fila SQS ao tópico e fazer a Lambda ler da fila",
@@ -978,6 +1053,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Qual dupla rastreia mudanças de configuração e registra o histórico de chamadas de API?",
   "opcoes": [
    "Config para configuração + CloudTrail para API",
@@ -991,6 +1067,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como dar a instâncias EC2 acesso a um bucket S3?",
   "opcoes": [
    "Grupo IAM anexado à EC2",
@@ -1004,6 +1081,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Arquivos acessados aleatoriamente no 1º ano e raramente depois, com consulta rápida no 1º ano e atraso aceitável depois. Qual a solução mais econômica?",
   "opcoes": [
    "Standard → Deep Archive + metadados no RDS",
@@ -1017,6 +1095,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como administrar EC2 remotamente e com segurança, com um processo repetível e nativo da AWS?",
   "opcoes": [
    "Chave SSH + bastion host",
@@ -1030,6 +1109,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Dados em buckets S3 de duas regiões precisam ser criptografados com a MESMA chave KMS do cliente, com a chave presente nas duas regiões. Como fazer?",
   "opcoes": [
    "Uma chave KMS em cada região + SSE-S3",
@@ -1043,6 +1123,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Só as EC2 das sub-redes privadas podem acessar o RDS. Como fazer?",
   "opcoes": [
    "Peering entre as sub-redes",
@@ -1056,6 +1137,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como permitir, com menor privilégio, que uma regra do EventBridge invoque uma Lambda?",
   "opcoes": [
    "Função de execução com principal *",
@@ -1069,6 +1151,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Um certificado emitido por uma CA externa precisa ficar no ALB e ser rotacionado todo ano. O que fazer?",
   "opcoes": [
    "Emitir no ACM e usar a renovação gerenciada",
@@ -1081,6 +1164,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como avisar a equipe 30 dias antes de certificados importados no ACM expirarem?",
   "opcoes": [
    "Regra dentro do ACM publicando no SNS",
@@ -1093,6 +1177,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Como gravar e consultar dados de localização por uma API REST, com a solução mais viável?",
   "opcoes": [
    "API Gateway + Lambda",
@@ -1106,6 +1191,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Qual armazenamento é o mais econômico para 900 TB de documentos acessados por EC2 em várias AZs, com picos de demanda?",
   "opcoes": [
    "S3",
@@ -1119,6 +1205,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como proteger documentos de auditoria no S3 contra exclusão acidental?",
   "opcoes": [
    "MFA no login dos usuários IAM",
@@ -1132,6 +1219,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Documentos não podem ser alterados nem apagados depois de gravados. O que usar no S3?",
   "opcoes": [
    "Versionamento + ACL só de leitura",
@@ -1145,6 +1233,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como compartilhar com um parceiro uma AMI cujos snapshots usam chave KMS gerenciada pelo cliente?",
   "opcoes": [
    "Exportar para o S3 do parceiro",
@@ -1158,6 +1247,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como proteger APIs do API Gateway em várias contas e regiões contra SQL injection e XSS, com menor esforço administrativo?",
   "opcoes": [
    "Shield nas duas regiões",
@@ -1170,6 +1260,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "SSH da rede da empresa até o bastion, e do bastion às instâncias privadas. Quais regras de security group (dupla)?",
   "opcoes": [
    "Bastion aceita o IP externo da empresa; app aceita SSH do IP privado do bastion",
@@ -1182,6 +1273,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "App web público com SQL Server em sub-rede privada. Quais regras de security group (dupla)?",
   "opcoes": [
    "Web: entrada 443 de 0.0.0.0/0; banco: entrada 1433 vinda do SG da web",
@@ -1194,6 +1286,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "A fila SQS não tem duplicatas, mas cada mensagem é processada duas vezes. O que resolve com menor esforço?",
   "opcoes": [
    "Ativar long polling",
@@ -1207,6 +1300,7 @@ window.CARDS = [
  },
  {
   "tema": "Desacoplamento",
+  "dominio": "resiliente",
   "pergunta": "Jobs sem estado, guardados de forma durável, com nós adicionados conforme a quantidade de trabalho. Qual design?",
   "opcoes": [
    "SNS + Auto Scaling por CPU",
@@ -1220,6 +1314,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "desempenho",
   "pergunta": "Como mandar logs do CloudWatch Logs para o OpenSearch em quase tempo real com MENOR esforço?",
   "opcoes": [
    "Lambda acionada pelo grupo de logs",
@@ -1233,6 +1328,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Qual modo do DynamoDB para tráfego imprevisível, com picos súbitos e manhãs sem uso?",
   "opcoes": [
    "Provisionado com auto scaling",
@@ -1245,6 +1341,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Como converter PDFs em JPG para 700 mil usuários, de forma escalável e mais econômica?",
   "opcoes": [
    "Beanstalk com EBS",
@@ -1258,6 +1355,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "desempenho",
   "pergunta": "DNS autogerenciado atrás de NLBs em duas regiões. Como rotear para todas as instâncias com melhor desempenho e disponibilidade?",
   "opcoes": [
    "Route 53 por latência + ALB + CloudFront",
@@ -1270,6 +1368,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "desempenho",
   "pergunta": "Site dinâmico em servidores próprios nos EUA precisa carregar rápido na Europa em poucos dias, com o backend nos EUA. O que usar?",
   "opcoes": [
    "Mover para o S3 com replicação entre regiões",
@@ -1283,6 +1382,7 @@ window.CARDS = [
  },
  {
   "tema": "Segurança",
+  "dominio": "seguro",
   "pergunta": "Como proteger um site em EC2 contra DDoS grande, de milhares de IPs, sem downtime (dupla)?",
   "opcoes": [
    "CloudFront na frente + Shield Advanced",
@@ -1296,6 +1396,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Como enviar 10 TB por dia de uma SAN local para o S3, com transferência segura e o mais confiável possível?",
   "opcoes": [
    "DataSync pela internet",
@@ -1308,6 +1409,7 @@ window.CARDS = [
  },
  {
   "tema": "Migração",
+  "dominio": "desempenho",
   "pergunta": "Como migrar 200 GB de um servidor SFTP com NFS local para uma EC2 com EFS, de forma automatizada (dupla)?",
   "opcoes": [
    "Agente DataSync no data center + EC2 na mesma AZ do EFS",
@@ -1320,6 +1422,7 @@ window.CARDS = [
  },
  {
   "tema": "Compute, S3 e dados",
+  "dominio": "custo",
   "pergunta": "Produção ligada 24 horas e dev/teste desligados fora do expediente. Qual compra de EC2 é a mais econômica?",
   "opcoes": [
    "On-Demand na produção, Spot blocks em dev/teste",
@@ -1332,6 +1435,7 @@ window.CARDS = [
  },
  {
   "tema": "Rede e borda",
+  "dominio": "seguro",
   "pergunta": "Apps em EC2 precisam usar a API do S3 sem nenhum tráfego pela internet. O que fazer?",
   "opcoes": [
    "Criar o bucket em uma sub-rede privada",

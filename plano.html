@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plano até a prova · SAA-C03</title>
+<meta name="description" content="Cronograma de estudo para a AWS SAA-C03 com sessões de uma hora, revisão espaçada e progresso por domínio da prova.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+section{margin-top:clamp(32px,5vw,56px)}
+.cfg{display:flex;gap:14px 22px;flex-wrap:wrap;align-items:flex-end;padding:16px 0;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule)}
+.cfg label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mut)}
+.cfg input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--ink);min-height:44px;padding:0 10px;border-radius:0}
+.days{display:flex;border:2px solid var(--ink)}
+.days button{border:0;background:none;min-width:44px;min-height:40px;font-weight:600;cursor:pointer;padding:0 6px}
+.days button+button{border-left:1px solid var(--rule)}
+.days button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.summary{margin:12px 0 0;color:var(--mut)}
+.summary b{color:var(--ink)}
+.warn{margin:8px 0 0;color:var(--red-ink);font-weight:600}
+
+/* hoje */
+.today{display:grid;grid-template-columns:clamp(70px,13vw,140px) minmax(0,1fr);gap:clamp(14px,3vw,32px);margin-top:22px}
+.today .num{font-stretch:125%;font-weight:800;font-size:clamp(60px,11vw,120px);line-height:.85;color:var(--red);text-align:right;font-variant-numeric:tabular-nums}
+.today .num small{display:block;font-size:15px;font-stretch:100%;font-weight:600;color:var(--mut);margin-top:10px;line-height:1.3}
+.box{border:2px solid var(--ink);background:var(--card);padding:clamp(18px,3vw,30px);box-shadow:0 22px 44px -24px var(--shadow)}
+.box .when{font-size:13px;font-weight:600;color:var(--mut)}
+.box h3{font-stretch:110%;font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.12;margin:6px 0 14px;text-wrap:balance}
+.note{margin:0 0 12px;font-size:15px;color:var(--mut)}
+.note b{color:var(--red-ink)}
+.tasks{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.tasks li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;border-bottom:1px solid var(--rule);min-height:52px}
+.tasks input{width:22px;height:22px;accent-color:var(--red);margin:0 auto;cursor:pointer}
+.tasks a{font-weight:600;text-decoration:none;padding:10px 0;line-height:1.3}
+.tasks a:hover{text-decoration:underline}
+.tasks .min{font-size:13px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tasks li.ok a{color:var(--mut);text-decoration:line-through}
+.allset{margin:14px 0 0;font-weight:600;color:var(--ok)}
+
+/* domínios */
+.doms{border-top:3px solid var(--ink)}
+.dom{display:grid;grid-template-columns:clamp(56px,9vw,90px) minmax(0,1fr);gap:clamp(12px,3vw,28px);padding:16px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.dom .w{font-stretch:125%;font-weight:800;font-size:clamp(30px,5vw,44px);line-height:.95;color:var(--red);font-variant-numeric:tabular-nums}
+.dom .w small{font-size:.5em}
+.dom h3{font-stretch:108%;font-weight:800;font-size:19px;margin:0 0 8px;line-height:1.2}
+.dom .bar{height:8px;background:var(--soft);display:flex}
+.dom .bar i{display:block;height:100%}
+.dom .bar .f{background:var(--ok)}.dom .bar .s{background:color-mix(in srgb,var(--ok) 35%,transparent)}
+.dom p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+.dom:hover h3{text-decoration:underline}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:6px}
+
+/* cronograma */
+.week{margin:0;padding:0;list-style:none}
+.wk{font-size:12px;font-weight:700;color:var(--mut);letter-spacing:.02em;margin:22px 0 6px}
+.wk:first-child{margin-top:4px}
+details.ses{border-bottom:1px solid var(--rule)}
+details.ses:first-of-type{border-top:2px solid var(--ink)}
+details.ses summary{display:grid;grid-template-columns:44px 118px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:50px;cursor:pointer;list-style:none;padding:4px 0}
+details.ses summary::-webkit-details-marker{display:none}
+details.ses .n{font-stretch:125%;font-weight:800;font-size:19px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+details.ses .d{font-size:14px;color:var(--mut)}
+details.ses .t{font-weight:600;line-height:1.3}
+details.ses .st{font-size:12px;font-weight:700;padding:3px 8px;border:1px solid var(--rule);white-space:nowrap}
+details.ses.done .st{border-color:var(--ok);color:var(--ok)}
+details.ses.late .st{border-color:var(--red);color:var(--red-ink)}
+details.ses.now{background:var(--soft)}
+details.ses.now .n{color:var(--red)}
+details.ses .tasks{margin:0 0 12px 54px;border-top:1px solid var(--rule)}
+details.ses .tasks li{min-height:44px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.how div{border-top:1px solid var(--rule);padding-top:12px}
+.how b{display:block;font-size:17px;margin-bottom:4px}
+.how p{margin:0;color:var(--mut);font-size:15px}
+@media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  .today{grid-template-columns:minmax(0,1fr)}.today .num{text-align:left;font-size:56px;display:flex;align-items:baseline;gap:12px}.today .num small{margin:0}
+  details.ses summary{grid-template-columns:34px minmax(0,1fr) auto;row-gap:0}
+  details.ses .d{grid-column:2;grid-row:2;font-size:13px}details.ses .t{grid-column:2;grid-row:1}details.ses .st{grid-row:1/3;grid-column:3}
+  details.ses .tasks{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="index.html">SAA-C03 <b>·</b> estudo rápido</a>
+  <nav class="nav" aria-label="Seções">
+    <a href="index.html">Início</a>
+    <a href="plano.html" aria-current="page">Plano</a>
+    <a href="resumos.html">Resumos</a>
+    <a href="aulas.html">Aulas</a>
+    <a href="flashcards.html">Flashcards</a>
+    <a href="flashcards.html#quiz">Quiz</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <div class="pagehead">
+    <h1>Plano até a prova</h1>
+    <p class="lede">Sessões de cerca de uma hora, na ordem dos domínios da prova. Cada sessão começa com a revisão do dia: os cartões que você errou voltam no dia seguinte, e os que acertou voltam cada vez mais tarde.</p>
+  </div>
+
+  <div class="cfg" aria-label="Configuração do plano">
+    <label>Data da prova<input type="date" id="exam"></label>
+    <label>Começar em<input type="date" id="start"></label>
+    <div><span style="display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px" id="daysLbl">Dias de estudo</span><div class="days" id="days" role="group" aria-labelledby="daysLbl"></div></div>
+  </div>
+  <p class="summary" id="summary"></p>
+  <p class="warn" id="warn" hidden></p>
+
+  <section aria-labelledby="t-hoje">
+    <h2 id="t-hoje">Sessão de hoje</h2>
+    <div id="today"></div>
+  </section>
+
+  <section aria-labelledby="t-dom">
+    <h2 id="t-dom">Progresso por domínio</h2>
+    <p class="note">Um cartão fica <b style="color:var(--ok)">firme</b> quando você acerta três vezes seguidas, com alguns dias entre uma e outra. O número grande é o peso do domínio na nota.</p>
+    <div class="doms" id="doms"></div>
+    <div class="legend"><span><i style="background:var(--ok)"></i>firmes</span><span><i style="background:color-mix(in srgb,var(--ok) 35%,transparent)"></i>já vistos</span><span><i style="background:var(--soft)"></i>ainda não vistos</span></div>
+  </section>
+
+  <section aria-labelledby="t-cron">
+    <h2 id="t-cron">Cronograma completo</h2>
+    <div id="cron"></div>
+  </section>
+
+  <section aria-labelledby="t-como">
+    <h2 id="t-como">Como o plano funciona</h2>
+    <div class="how">
+      <div><b>Um domínio por vez</b><p>Começa por segurança, que vale 30% da nota, e segue o peso de cada domínio. As sessões de reforço repetem o quiz do domínio inteiro.</p></div>
+      <div><b>Atrasou? Siga a ordem</b><p>A sessão de hoje é sempre a primeira que ainda falta. Não tente compensar duas num dia: a revisão espaçada rende mais com pouco todo dia.</p></div>
+      <div><b>Fim com simulados</b><p>As últimas sessões são simulados por domínio. Cada erro vira leitura do resumo, e a véspera é só revisão leve.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>O plano, as tarefas feitas e a revisão espaçada ficam salvos só neste navegador. Em outro aparelho o progresso começa do zero.</p>
+  <p>Projeto independente de estudo, sem vínculo com a Amazon Web Services.</p>
+</footer>
+<script src="assets/cards.js"></script>
+<script src="assets/lessons-data.js"></script>
+<script src="assets/study.js"></script>
+<script src="assets/plano.js"></script>
+</body>
+</html>

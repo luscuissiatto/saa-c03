@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Por que meu Allow não funcionou? · Políticas IAM</title>
+<style>
+/* Guided lesson shell. Replace the tokens per subject; keep the hierarchy:
+   progress → title → scene → one narration line + one primary action. */
+:root {
+  --font:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --bg:#f6f5f1;
+  --surface:#fff;
+  --ink:#14161b;
+  --muted:#6b6f78;
+  --faint:#a3a6ad;
+  --line:#e6e3dc;
+  --accent:#3b5bdb;
+  --accent-soft:#e9edff;
+  --accent-ink:#2a44b8;
+  --warm:#f59f00;
+  --warm-soft:#fff3d6;
+  --good:#0c8a5f;
+  --good-soft:#e3f6ee;
+  --bad:#d9480f;
+  --bad-soft:#fdebe2;
+  --radius:20px;
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--bg);
+  font-feature-settings:'cv11','ss01';
+  -webkit-font-smoothing:antialiased
+}
+* { box-sizing:border-box }
+html,body { margin:0; height:100% }
+body { background:var(--bg) }
+button,input,select,textarea { font:inherit; color:inherit }
+button { cursor:pointer }
+button:disabled { cursor:default }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; border-radius:8px }
+
+.lp { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto; height:100dvh; max-width:1360px; margin:0 auto; padding:0 clamp(16px,3vw,44px) }
+.lp-top { display:flex; align-items:center; gap:24px; height:64px }
+.lp-course { margin:0; font-size:14px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:30%}
+.lp-progress { flex:1; display:flex; gap:4px }
+.lp-progress button { flex:1; background:none; border:0; padding:12px 0 }
+.lp-progress span { display:block; height:5px; border-radius:99px; background:var(--line) }
+.lp-progress .done span { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-progress [aria-current] span { background:var(--accent) }
+.lp-progress button:hover span { background:var(--faint) }
+
+.lp-stage { display:flex; flex-direction:column; min-height:0; padding-top:6px }
+.lp-kicker { margin:0; font-size:13px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; color:var(--accent) }
+.lp-stage h1 { margin:6px 0 0; font-size:clamp(28px,3vw,42px); line-height:1.08; font-weight:720; letter-spacing:-.025em; max-width:30ch; text-wrap:balance }
+.lp-scene { position:relative; flex:1; min-height:0; margin:18px 0 12px; background:var(--surface); border-radius:var(--radius); box-shadow:0 1px 2px rgba(20,22,27,.04),0 12px 40px rgba(20,22,27,.06); overflow:hidden; display:flex }
+.lp-scene > * { flex:1; min-width:0 }
+.lp-inputs { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin:0 0 6px }
+.lp-inputs[hidden] { display:none }
+.lp-label { font-size:15px; font-weight:600; color:var(--muted) }
+.lp-value { font:600 18px var(--mono); min-width:4ch; color:var(--ink) }
+.lp-inputs input[type=range] { width:min(320px,60vw); accent-color:var(--accent) }
+.lp-inputs select { padding:10px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface) }
+.lp-choices { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.lp-choice { padding:11px 18px; border:1.5px solid var(--line); border-radius:14px; background:var(--surface); font-size:17px; font-weight:550 }
+.lp-choice:hover { border-color:var(--faint) }
+.lp-choice[aria-pressed=true] { border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink) }
+
+.lp-bar { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; gap:18px; padding:12px 0 18px; border-top:1px solid var(--line) }
+.lp-narration p { margin:0; min-height:2.8em; display:flex; align-items:center; font-size:clamp(17px,1.45vw,21px); line-height:1.4; font-weight:520; text-wrap:pretty }
+.lp-dots { display:flex; gap:6px; margin-top:4px; height:6px }
+.lp-dots i { width:6px; height:6px; border-radius:99px; background:var(--line) }
+.lp-dots .done { background:color-mix(in srgb,var(--accent) 45%,var(--line)) }
+.lp-dots .now { width:20px; background:var(--accent) }
+.lp-go { display:flex; flex-direction:column; align-items:center; gap:4px }
+.lp-primary { min-width:170px; padding:15px 28px; border:0; border-radius:999px; background:var(--ink); color:#fff; font-size:17px; font-weight:650; box-shadow:0 6px 18px rgba(20,22,27,.18) }
+/* No CSS transitions on anything the timeline or the capture touches: they would run outside seek. */
+.lp-primary:hover:not(:disabled) { background:#000; transform:translateY(-1px) }
+.lp-primary:disabled { background:var(--faint); box-shadow:none }
+.lp-keys { font-size:12px; color:var(--faint) }
+.lp-ghost { background:none; border:0; border-radius:10px; padding:10px 14px; font-size:15px; font-weight:550; color:var(--muted) }
+.lp-ghost:hover:not(:disabled) { background:color-mix(in srgb,var(--line) 70%,transparent); color:var(--ink) }
+.lp-ghost:disabled { opacity:.35 }
+.lp-replay { font-size:22px; padding:6px 12px }
+.lp-replay[hidden] { display:block; visibility:hidden }
+
+.lp-drawer { position:fixed; inset:0 0 0 auto; width:min(440px,92vw); background:var(--surface); box-shadow:-20px 0 60px rgba(20,22,27,.15); padding:24px 28px; overflow:auto; z-index:10; font-size:15px; line-height:1.55 }
+.lp-drawer[hidden] { display:none }
+.lp-drawer-head { display:flex; justify-content:space-between; align-items:center }
+.lp-drawer h2 { margin:0; font-size:20px }
+.lp-drawer h3 { margin:22px 0 6px; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted) }
+.lp-drawer ul { margin:0; padding-left:18px }
+.lp-drawer li { margin:8px 0 }
+.lp-drawer a { color:var(--accent-ink) }
+.lp-drawer p { margin:2px 0 0; color:var(--muted) }
+
+/* Scene building blocks. A scene uses one of them; text inside stays short. */
+.sc-split { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(20px,3vw,48px); align-items:center; padding:clamp(20px,3vw,44px) }
+.sc-center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:18px; padding:clamp(20px,3vw,44px) }
+.sc-full { display:flex; padding:clamp(12px,2vw,28px) }
+.sc-full > svg, .sc-visual > svg { width:100%; height:100%; display:block }
+.sc-visual { min-height:0; height:100%; display:flex; align-items:center }
+.sc-say { margin:0; font-size:clamp(24px,2.3vw,34px); line-height:1.22; font-weight:650; letter-spacing:-.015em; text-wrap:balance }
+.sc-sub { margin:14px 0 0; font-size:clamp(16px,1.3vw,19px); line-height:1.5; color:var(--muted); text-wrap:pretty }
+/* Deeper explanation: body style, comfortable measure, same place on every screen that has one. */
+.sc-read { margin:16px 0 0; font-size:clamp(16px,1.25vw,18px); line-height:1.65; color:var(--ink); max-width:62ch; text-wrap:pretty }
+.sc-term { display:inline-block; padding:2px 10px; border-radius:8px; background:var(--accent-soft); color:var(--accent-ink); font-weight:650 }
+.sc-big { font-size:clamp(56px,7vw,112px); line-height:1; font-weight:760; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+.sc-label { font-size:14px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--muted) }
+.sc-note { font-size:13px; color:var(--faint) }
+.sc-feedback { margin:18px 0 0; padding:16px 18px; border-radius:14px; font-size:18px; line-height:1.5; background:var(--good-soft); color:#075c3f }
+.sc-feedback.wrong { background:var(--bad-soft); color:#9a330a }
+.lp svg text { font-family:var(--font) }
+.sc-only-narrow { display:none!important }
+
+/* Practice: the question and its answer cards form one group in the middle of the screen. */
+.lp[data-kind=pratica] .lp-stage { justify-content:center }
+.lp[data-kind=pratica] .lp-scene { flex:0 1 auto; min-height:260px }
+.lp[data-kind=pratica] .lp-inputs { justify-content:center; margin:6px 0 24px }
+.lp[data-kind=pratica] .lp-inputs .lp-label { display:none }
+.lp[data-kind=pratica] .lp-choice { padding:16px 26px; font-size:19px }
+
+/* kit.js blocks */
+.sc-copy { max-width:44ch }
+.sc-question { max-width:780px }
+.sc-question .sc-say { font-size:clamp(26px,2.4vw,34px) }
+.sc-cards { flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:22px; padding:clamp(20px,3vw,44px); align-content:center }
+.sc-card { padding:28px; border-radius:18px; background:var(--bg) }
+.sc-card b { display:block; font-size:44px; margin-bottom:12px }
+.sc-card p { margin:0; font-size:21px; line-height:1.35; font-weight:620 }
+.sc-card span { display:block; margin-top:10px; font-size:16px; color:var(--muted) }
+.mock-app { width:min(clamp(380px,40vw,600px),100%); font-size:clamp(16px,1.3vw,19px); border-radius:28px; background:var(--surface); border:1px solid var(--line); box-shadow:0 24px 60px rgba(20,22,27,.16); overflow:hidden; text-align:left }
+.mock-app-bar { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--line); font-size:16px }
+.mock-app-bar em { font-style:normal; font-size:12px; font-weight:600; color:var(--muted); padding:2px 8px; border-radius:6px; background:var(--bg) }
+.mock-app-body { padding:20px 22px 24px; display:flex; flex-direction:column; gap:14px }
+.app-row { display:flex; justify-content:space-between; align-items:center; padding:clamp(14px,1.4vw,20px) 18px; border-radius:14px; background:var(--bg); font-size:inherit }
+.app-row b { font:650 1.2em var(--font); font-variant-numeric:tabular-nums }
+.app-row.on { background:var(--accent-soft); color:var(--accent-ink) }
+.app-hero { padding:6px 4px 10px }
+.app-hero span { display:block; color:var(--muted) }
+.app-hero b { display:block; margin-top:6px; font-size:2.4em; font-weight:720; letter-spacing:-.02em; font-variant-numeric:tabular-nums }
+.app-btn { padding:14px; border-radius:14px; background:var(--accent); color:#fff; text-align:center; font-weight:650 }
+.app-toast { padding:12px 14px; border-radius:12px; background:var(--good-soft); color:#075c3f; font-weight:600 }
+
+/* Realistic mock of a tool. Label it as a simulation inside the scene. */
+/* A mock fills the scene: it is the evidence the screen is about, not a thumbnail. */
+.mock { width:100%; max-width:1040px; border-radius:16px; overflow:hidden; background:#16181d; color:#e8e9ec; box-shadow:0 20px 50px rgba(20,22,27,.25); font:clamp(15px,1.35vw,20px)/1.6 var(--mono); text-align:left }
+.mock-bar { display:flex; align-items:center; gap:8px; padding:12px 16px; background:#202329; font:600 13px var(--font); color:#9aa0aa }
+.mock-bar i { width:12px; height:12px; border-radius:99px; background:#3a3e46 }
+.mock-bar span { margin-left:10px }
+.mock-bar em { margin-left:auto; font-style:normal; font-weight:500; padding:2px 8px; border-radius:6px; background:#2c3038 }
+.mock pre { margin:0; padding:22px 26px; min-height:clamp(220px,38vh,420px); white-space:pre-wrap; font:inherit }
+.mock .p { color:#7c8494 }
+.mock .k { color:#8fb4ff }
+.mock .s { color:#ffd479 }
+.mock .ok { color:#5ee0a5 }
+.mock .warn { color:#ff9f6e }
+.mock .hl { background:rgba(255,212,121,.16); border-radius:4px; box-shadow:0 0 0 3px rgba(255,212,121,.16) }
+.mock .cursor { display:inline-block; width:.6em; height:1.1em; vertical-align:-.15em; background:#e8e9ec }
+
+@media (max-width:760px), (max-height:640px) {
+  .lp { height:auto; min-height:100dvh; grid-template-rows:auto auto auto }
+  .lp-course { display:none }
+  .lp-scene { min-height:340px }
+  .lp-bar { grid-template-columns:auto 1fr auto }
+  .lp-narration { grid-column:1/-1; order:-1 }
+  .lp-keys { display:none }
+  .lp-primary { min-width:0 }
+  .sc-split { grid-template-columns:1fr }
+  .sc-only-wide { display:none!important }
+  .sc-only-narrow { display:block!important }
+  .sc-wide { overflow-x:auto }
+  .sc-wide > svg { width:760px!important; height:auto!important; flex:none }
+  .mock { font-size:13px }
+}
+@media (prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important } }
+
+</style>
+<style>
+/* Tema: azul = políticas e entidades; âmbar = o que está sendo avaliado agora; verde/vermelho só no resultado. */
+:root { --accent:#1f5fbf; --accent-soft:#e6eefb; --accent-ink:#17488f; --warm:#e8890c; --warm-soft:#fdf0dc }
+svg .box { fill:var(--surface); stroke:var(--line); stroke-width:2.5 }
+svg .soft { fill:var(--accent-soft) }
+svg .t { font-size:26px; font-weight:600; fill:var(--ink) }
+svg .tb { font-size:30px; font-weight:720; fill:var(--ink) }
+svg .tm { font-size:22px; font-weight:560; fill:var(--muted) }
+svg .mono { font-family:var(--mono); font-size:24px; fill:var(--ink) }
+svg .c { text-anchor:middle }
+svg .good { fill:var(--good) } svg .bad { fill:var(--bad) } svg .warm { fill:var(--warm) } svg .acc { fill:var(--accent-ink) }
+svg .line { stroke:var(--faint); stroke-width:4; fill:none; stroke-linecap:round }
+.mock .err { color:#ff9b7a }
+.mock .dim { color:#9aa1ad }
+.mock .jk { color:#8fb4ff } .mock .js { color:#ffd479 }
+.code-line { display:block; white-space:pre }
+</style></head><body><div id="lesson"></div>
+<script>
+/* Pure motion helpers. No clocks, timers, DOM reads or hidden random state. */
+(function (global) {
+  'use strict';
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const linear = x => clamp(x);
+  const easeInOutCubic = x => (x = clamp(x)) < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2;
+  const easeOutCubic = x => 1 - (1 - clamp(x)) ** 3;
+  const lerp = (a, b, p) => a + (b - a) * p;
+  function segment(t, start, end, easing = linear) {
+    if (end <= start) return t >= end ? 1 : 0;
+    return easing(clamp((t - start) / (end - start)));
+  }
+  function cubic(a, b, c, d, p) {
+    const u = 1 - clamp(p); p = clamp(p);
+    return {
+      x: u ** 3 * a.x + 3 * u ** 2 * p * b.x + 3 * u * p ** 2 * c.x + p ** 3 * d.x,
+      y: u ** 3 * a.y + 3 * u ** 2 * p * b.y + 3 * u * p ** 2 * c.y + p ** 3 * d.y
+    };
+  }
+  function contain(source, destination) {
+    if (source.w <= 0 || source.h <= 0) throw new Error('Source must have positive dimensions');
+    const scale = Math.min(destination.w / source.w, destination.h / source.h);
+    return {
+      scale,
+      x: destination.x + (destination.w - source.w * scale) / 2 - source.x * scale,
+      y: destination.y + (destination.h - source.h * scale) / 2 - source.y * scale
+    };
+  }
+  function seeded(seed, index) {
+    let x = ((seed | 0) ^ Math.imul((index | 0) + 1, 0x9e3779b1)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b) >>> 0;
+    x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35) >>> 0;
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+  const easeOutQuint = x => 1 - (1 - clamp(x)) ** 5;
+  const easeInOutQuart = x => (x = clamp(x)) < .5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2;
+  // Damped spring from 0 to 1, evaluated analytically so any seek gives the same frame.
+  // Overshoot stays small (~4%): use for emphasis only, never for quantities with limits.
+  function spring(x, { damping = .72, frequency = 2.2 } = {}) {
+    x = clamp(x); if (x >= 1) return 1;
+    const w = 2 * Math.PI * frequency, d = Math.sqrt(1 - damping ** 2);
+    return 1 - Math.exp(-damping * w * x) * (Math.cos(w * d * x) + damping / d * Math.sin(w * d * x));
+  }
+  // Text and objects enter by fading and rising a few pixels; nothing slides across the screen.
+  function enter(t, start, length = .55, rise = 14) {
+    const p = easeOutCubic(segment(t, start, start + length));
+    return { opacity: p, y: (1 - p) * rise, p, style: `opacity:${p.toFixed(3)};transform:translateY(${((1 - p) * rise).toFixed(2)}px)` };
+  }
+  // i-th item of a group: start + i * gap.
+  const stagger = (t, i, start, gap = .08, length = .5, easing = easeOutCubic) => segment(t, start + i * gap, start + i * gap + length, easing);
+  // 0 → 1 → 0 bump, e.g. a highlight that pulses once when something arrives.
+  const pulse = (t, at, length = .6) => Math.sin(Math.PI * segment(t, at, at + length));
+  // Interpolated SVG viewBox: a camera that frames the part being explained.
+  function camera(a, b, p) { return [a.x, a.y, a.w, a.h].map((v, i) => lerp(v, [b.x, b.y, b.w, b.h][i], p).toFixed(2)).join(' '); }
+  // Characters typed at a constant rate; the frame depends only on t.
+  const typed = (text, t, start, cps = 28) => text.slice(0, Math.max(0, Math.floor((t - start) * cps)));
+  function escape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  }
+  function number(value, { locale = 'pt-BR', digits = 1 } = {}) {
+    return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
+  }
+  global.LessonMotion = Object.freeze({ clamp, linear, easeInOutCubic, easeOutCubic, easeOutQuint, easeInOutQuart, spring, enter, stagger, pulse, camera, typed, lerp, segment, cubic, contain, seeded, escape, number });
+})(window);
+
+</script><script>
+/* Scene kit: building blocks for the screen kinds of a guided lesson.
+   Every function is pure: same state and time → same markup. Requires motion.js. */
+(function (global) {
+  'use strict';
+  const M = global.LessonMotion, esc = M.escape;
+  const op = v => `opacity="${M.clamp(v).toFixed(3)}"`;
+  // SVG attributes for an element entering with fade + small rise (see M.enter).
+  const rise = e => `opacity="${e.opacity.toFixed(3)}" transform="translate(0 ${e.y.toFixed(2)})"`;
+
+  // Full-width drawing. Size w×h to the content itself, with no empty margins: the drawing then
+  // fills the scene on desktop and stays readable when it shrinks to a phone width.
+  // `view` lets a camera frame part of the drawing; mark it so the checker knows clipping is
+  // intended and only data-qa-focal must stay in frame. `scroll` is a last resort for drawings
+  // that cannot be recomposed: a phone then pans a 760 px wide copy.
+  // `narrow: { body, w, h }` is a recomposed version (e.g. stacked vertically) shown only on phones;
+  // render both from the same state: CSS picks one, so render stays independent of the viewport.
+  function diagram(body, { w = 1200, h = 560, view, camera = false, scroll = false, defs = '', narrow = null } = {}) {
+    const one = (b, box, cls) => `<svg class="${cls}" viewBox="${box}" preserveAspectRatio="xMidYMid meet" role="img" ${camera ? 'data-qa-camera="câmera segue o foco"' : ''}>${defs}${b}</svg>`;
+    const wide = one(body, view || `0 0 ${w} ${h}`, narrow ? 'sc-only-wide' : '');
+    const tall = narrow ? one(narrow.body, narrow.view || `0 0 ${narrow.w} ${narrow.h}`, 'sc-only-narrow') : '';
+    return `<div class="sc-full ${scroll ? 'sc-wide" data-qa-scroll="diagrama rola no celular' : ''}">${wide}${tall}</div>`;
+  }
+  // Copy on the left, visual on the right: the screen's single text region. `say` is the idea in one sentence;
+  // `sub` a short complement; `read` an optional deeper explanation (up to ~5 lines) in the body style.
+  function split({ say, sub = '', read = '', visual, kicker = '' }) {
+    return `<div class="sc-split"><div class="sc-copy">${kicker ? `<p class="sc-label">${kicker}</p>` : ''}<p class="sc-say" data-qa-text="say">${say}</p>${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}${read ? `<p class="sc-read" data-qa-text="read">${read}</p>` : ''}</div><div class="sc-visual">${visual}</div></div>`;
+  }
+  // One big statement or number in the middle of the screen.
+  function hero({ big = '', say = '', sub = '', style = '' }) {
+    return `<div class="sc-center" style="${style}">${big ? `<p class="sc-big" data-qa-text="big">${big}</p>` : ''}${say ? `<p class="sc-say" data-qa-text="say">${say}</p>` : ''}${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}</div>`;
+  }
+
+  // Terminal mock. `script[k]` holds the lines shown during step k: earlier steps appear complete,
+  // later steps are absent. A line is typed ({type:true,text,at,cps}) or shown ({text,at,cls,hl}).
+  // A highlight (hl) belongs to its own step only, so one thing is lit at a time; `keep: true` keeps it.
+  function terminal(state, time, script, { title = 'terminal', prompt = '$ ', badge = 'simulação' } = {}) {
+    let out = '';
+    script.forEach((lines, k) => {
+      if (k > state.step) return;
+      const t = k < state.step ? 1e9 : time;
+      for (const line of lines) {
+        if (t < line.at) continue;
+        if (line.type) {
+          const typed = M.typed(line.text, t, line.at, line.cps || 30), typing = typed.length < line.text.length;
+          out += `<span class="p">${esc(line.prompt ?? prompt)}</span><span class="k">${esc(typed)}</span>${typing ? '<span class="cursor"></span>' : ''}\n`;
+        } else {
+          const e = M.enter(t, line.at, .35, 6), hl = line.hl !== undefined && t >= line.hl && (k === state.step || line.keep);
+          out += `<span class="${line.cls || ''} ${hl ? 'hl' : ''}" style="${e.style};display:inline-block">${esc(line.text)}</span>\n`;
+        }
+      }
+    });
+    return `<div class="sc-center"><div class="mock" data-qa-text="terminal"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>${esc(badge)}</em></div><pre>${out}</pre></div></div>`;
+  }
+  // App/screen mock: a device-like card with a title bar. `body` is HTML built from .app-* classes.
+  function app({ title, body, badge = 'simulação', note = '' }) {
+    return `<div class="sc-center"><div class="mock-app" data-qa-text="app"><div class="mock-app-bar"><b>${esc(title)}</b><em>${esc(badge)}</em></div><div class="mock-app-body">${body}</div></div>${note ? `<p class="sc-note">${esc(note)}</p>` : ''}</div>`;
+  }
+
+  // Practice screen with choice cards. Continuar stays disabled until an answer exists;
+  // the second step ("Conferir") reveals feedback specific to the chosen answer.
+  function quiz({ id, kicker = '', title, question, hint = '', options, correct, feedback, sources, lang = 'pt-BR' }) {
+    const T = { 'pt-BR': ['Escolha uma resposta', 'Conferir', 'Escolha uma resposta abaixo.', 'Boa. Agora confira.', 'Isso. Siga quando quiser.', 'Leia a explicação: ela mostra o que muda o resultado.', 'Resposta'], en: ['Choose an answer', 'Check', 'Choose an answer below.', 'Good. Now check it.', 'Right. Continue when ready.', 'Read the explanation: it shows what changes the result.', 'Answer'], es: ['Elige una respuesta', 'Comprobar', 'Elige una respuesta abajo.', 'Bien. Ahora compruébalo.', 'Correcto. Sigue cuando quieras.', 'Lee la explicación: muestra qué cambia el resultado.', 'Respuesta'] }[lang] || [];
+    for (const o of options) if (!feedback[o.value]) throw new Error(`Quiz ${id}: feedback missing for ${o.value}`);
+    return {
+      // The default (no answer) cannot reach the feedback step, so it is not a capture scenario.
+      id, kind: 'pratica', kicker, title, sources, initialInputs: { a: '' }, auditDefault: false,
+      controls: [{ key: 'a', type: 'choice', label: T[6], options }],
+      auditCases: [{ id: 'certa', inputs: { a: correct } }, { id: 'errada', inputs: { a: options.find(o => o.value !== correct).value } }],
+      ready: s => s.step > 0 || s.inputs.a !== '', waitLabel: T[0],
+      steps: [{ id: 'pergunta', label: '', duration: .6 }, { id: 'resposta', label: '', duration: .6, cta: T[1] }],
+      render({ state, time }) {
+        const a = state.inputs.a, e = M.enter(state.step === 0 ? time : 9, 0, .5), f = M.enter(state.step === 1 ? time : 0, .05, .5);
+        // The longest feedback is laid out invisibly before the answer, so nothing moves when it appears.
+        const longest = Object.values(feedback).reduce((x, y) => y.length > x.length ? y : x, '');
+        const fb = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${esc(feedback[a])}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${esc(longest)}</p>`;
+        return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${esc(question)}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${esc(hint)}</p>` : ''}${fb}</div></div>`, caption: state.step === 0 || !a ? (a ? T[3] : T[2]) : a === correct ? T[4] : T[5] };
+      }
+    };
+  }
+  // Summary cards: [{icon, text, sub}], entering one after another.
+  function cards(items, time) {
+    return `<div class="sc-cards">${items.map((c, n) => `<div class="sc-card" style="${M.enter(time, .1 + n * .18, .55).style}" data-qa-text="card${n}"><b aria-hidden="true">${c.icon || ''}</b><p>${c.text}</p>${c.sub ? `<span>${c.sub}</span>` : ''}</div>`).join('')}</div>`;
+  }
+  global.LessonKit = Object.freeze({ op, rise, diagram, split, hero, terminal, app, quiz, cards });
+})(window);
+
+</script><script>
+/* Guided lesson player. Inline with pack.mjs for a self-contained lesson.
+   The learner sees one primary action (Continuar) and one narration line; the
+   capture tools drive the same state through seek/nextStep/play. */
+(function (global) {
+  'use strict';
+  const clone = value => structuredClone(value);
+  const UI = {
+    'pt-BR': { next: 'Continuar', finish: 'Fim da aula', back: 'Voltar', replay: 'Rever animação', sources: 'Fontes', close: 'Fechar', answer: 'Escolha uma resposta', index: 'Progresso da aula', slide: 'Tela', keys: 'ou use → e ←', failed: 'Não foi possível preparar a aula', none: 'Esta tela não depende de fonte externa.' },
+    en: { next: 'Continue', finish: 'End of lesson', back: 'Back', replay: 'Replay animation', sources: 'Sources', close: 'Close', answer: 'Choose an answer', index: 'Lesson progress', slide: 'Screen', keys: 'or use → and ←', failed: 'The lesson could not be prepared', none: 'This screen does not rely on an external source.' },
+    es: { next: 'Continuar', finish: 'Fin de la clase', back: 'Volver', replay: 'Repetir animación', sources: 'Fuentes', close: 'Cerrar', answer: 'Elige una respuesta', index: 'Progreso de la clase', slide: 'Pantalla', keys: 'o usa → y ←', failed: 'No se pudo preparar la clase', none: 'Esta pantalla no depende de una fuente externa.' }
+  };
+  function create({ root, title, slides, sources = [], lang = 'pt-BR', resources = [] }) {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    if (!root || !slides?.length) throw new Error('A mount element and slides are required');
+    const t = UI[lang] || UI['pt-BR'];
+    const ids = new Set();
+    slides.forEach(slide => {
+      if (!slide.id || ids.has(slide.id)) throw new Error('Slide IDs must be unique');
+      ids.add(slide.id);
+      if (typeof slide.render !== 'function' || !slide.steps?.length) throw new Error(`Invalid scene ${slide.id}`);
+      const steps = new Set();
+      slide.steps.forEach(step => {
+        if (!step.id || steps.has(step.id) || !Number.isFinite(step.duration) || step.duration < 0) throw new Error(`Invalid step in ${slide.id}`);
+        steps.add(step.id);
+      });
+      for (const id of slide.sources || []) if (!sources.some(s => s.id === id)) throw new Error(`Unknown source ${id} in ${slide.id}`);
+    });
+    const esc = global.LessonMotion.escape;
+    const $ = role => root.querySelector(`[data-player="${role}"]`);
+    let state = { slide: 0, step: 0, time: 0, inputs: {} };
+    let playing = false, sequence = false, clock = 0, raf = 0, renderedSlide = -1;
+    const drafts = new Map();
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    root.innerHTML = `<div class="lp" data-kind="">
+<header class="lp-top"><p class="lp-course">${esc(title)}</p><nav class="lp-progress" data-player="index" aria-label="${t.index}"></nav><button class="lp-ghost" data-command="sources" aria-expanded="false">${t.sources}</button></header>
+<main class="lp-stage"><div class="lp-head"><p class="lp-kicker" data-player="chapter"></p><h1 data-player="title" data-qa-text="lesson-title"></h1></div>
+<section class="lp-scene" data-player="scene" data-qa-boundary="scene" aria-live="off"></section>
+<section class="lp-inputs" data-player="inputs"></section></main>
+<footer class="lp-bar"><button class="lp-ghost lp-back" data-command="back">← ${t.back}</button>
+<div class="lp-narration"><p data-player="caption" aria-live="polite"></p><div class="lp-dots" data-player="steps" aria-hidden="true"></div></div>
+<button class="lp-ghost lp-replay" data-command="replay" aria-label="${t.replay}" title="${t.replay}">↺</button>
+<div class="lp-go"><button class="lp-primary" data-command="continue" data-player="continue"></button><span class="lp-keys">${t.keys}</span></div></footer>
+<aside class="lp-drawer" data-player="drawer" hidden><div class="lp-drawer-head"><h2>${t.sources}</h2><button class="lp-ghost" data-command="sources">${t.close}</button></div><div data-player="sources"></div></aside></div>`;
+    $('index').innerHTML = slides.map((s, i) => `<button data-slide="${i}" aria-label="${t.slide} ${i + 1}: ${esc(s.title)}"><span></span></button>`).join('');
+    function defaults(i) { return clone(slides[i].initialInputs || {}); }
+    function normalize(i, inputs) {
+      const result = { ...defaults(i), ...clone(inputs) };
+      for (const control of slides[i].controls || []) {
+        const key = control.key;
+        if (control.type === 'range' || control.type === 'number') {
+          const value = Number(result[key]);
+          if (!Number.isFinite(value)) throw new Error(`Invalid numeric input ${key}`);
+          result[key] = Math.max(control.min, Math.min(control.max, value));
+        }
+        if (control.options && !control.options.some(o => String(o.value) === String(result[key])) && result[key] !== '') throw new Error(`Invalid option ${key}`);
+      }
+      return result;
+    }
+    function getState() { return clone(state); }
+    function duration() { return slides[state.slide].steps[state.step].duration; }
+    const lastStep = () => state.step === slides[state.slide].steps.length - 1;
+    const lastSlide = () => state.slide === slides.length - 1;
+    // A practice step may hold the learner until an answer exists: slide.ready(state) === false.
+    const blocked = () => !playing && slides[state.slide].ready?.(getState()) === false;
+    function pause() {
+      playing = false; cancelAnimationFrame(raf);
+      $('caption')?.setAttribute('aria-live', 'polite');
+      if ($('continue')) updateBar();
+    }
+    function updateBar() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const go = $('continue'), wait = blocked();
+      go.disabled = wait || (!playing && lastStep() && lastSlide());
+      const following = lastStep() ? null : slide.steps[state.step + 1];
+      go.textContent = wait ? (slide.waitLabel || t.answer) : !playing && !following && lastSlide() ? t.finish : `${(!playing && following?.cta) || t.next} →`;
+      root.querySelector('[data-command="back"]').disabled = state.slide === 0 && state.step === 0;
+      root.querySelector('[data-command="replay"]').hidden = !(step.duration > 0);
+    }
+    function render() {
+      const slide = slides[state.slide], step = slide.steps[state.step];
+      const context = { state: getState(), slide, step, time: state.time, progress: step.duration ? Math.min(1, state.time / step.duration) : 1, motion: global.LessonMotion };
+      const output = slide.render(context);
+      // Rebuilding the scene would reset a scrollable diagram to 0 on every frame; keep the learner's position.
+      const scrolled = renderedSlide === state.slide ? [...$('scene').querySelectorAll('[data-qa-scroll]')].map(e => [e.scrollLeft, e.scrollTop]) : [];
+      $('scene').innerHTML = typeof output === 'string' ? output : output.html;
+      $('scene').querySelectorAll('[data-qa-scroll]').forEach((e, i) => { if (scrolled[i]) [e.scrollLeft, e.scrollTop] = scrolled[i]; });
+      renderedSlide = state.slide;
+      const caption = typeof output === 'string' ? step.label : output.caption ?? step.label;
+      // Do not announce animated numeric changes dozens of times per second.
+      if ($('caption').textContent !== caption) $('caption').textContent = caption;
+      $('steps').innerHTML = slide.steps.length > 1 ? slide.steps.map((_, i) => `<i class="${i < state.step ? 'done' : i === state.step ? 'now' : ''}"></i>`).join('') : '';
+      root.querySelectorAll('[data-output]').forEach(o => { const c = (slide.controls || []).find(c => c.key === o.dataset.output); o.textContent = c.format ? c.format(state.inputs[c.key]) : `${state.inputs[c.key]}${c.unit || ''}`; });
+      root.querySelectorAll('[data-choice]').forEach(b => b.setAttribute('aria-pressed', String(String(state.inputs[b.dataset.choice]) === b.dataset.value)));
+      updateBar();
+    }
+    function mountInputs() {
+      const controls = slides[state.slide].controls || [];
+      $('inputs').hidden = !controls.length;
+      $('inputs').innerHTML = controls.map(c => {
+        const id = `input-${state.slide}-${c.key}`, value = state.inputs[c.key];
+        if (c.type === 'choice') return `<div class="lp-choices" role="group" aria-label="${esc(c.label)}"><span class="lp-label">${esc(c.label)}</span>${c.options.map(o => `<button class="lp-choice" data-choice="${esc(c.key)}" data-value="${esc(o.value)}" aria-pressed="false">${esc(o.label)}</button>`).join('')}</div>`;
+        if (c.type === 'select') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><select id="${id}" data-input="${esc(c.key)}">${c.options.map(o => `<option value="${esc(o.value)}" ${String(value) === String(o.value) ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+        if (c.type === 'textarea') return `<label class="lp-label" for="${id}">${esc(c.label)}</label><textarea id="${id}" data-input="${esc(c.key)}">${esc(value)}</textarea>`;
+        const output = c.type === 'range' ? `<output for="${id}" class="lp-value" data-output="${esc(c.key)}"></output>` : '';
+        return `<label class="lp-label" for="${id}">${esc(c.label)}</label><input id="${id}" data-input="${esc(c.key)}" type="${c.type === 'range' ? 'range' : 'number'}" min="${c.min}" max="${c.max}" step="${c.step || 1}" value="${esc(value)}">${output}`;
+      }).join('');
+    }
+    function mountSources() {
+      const own = slides[state.slide].sources || [];
+      const item = s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>${s.note ? `<p>${esc(s.note)}</p>` : ''}</li>`;
+      $('sources').innerHTML = `<h3>${esc(slides[state.slide].title)}</h3>${own.length ? `<ul>${sources.filter(s => own.includes(s.id)).map(item).join('')}</ul>` : `<p>${t.none}</p>`}${sources.length ? `<h3>${t.sources}</h3><ul>${sources.map(item).join('')}</ul>` : ''}`;
+    }
+    function mountSlide() {
+      const slide = slides[state.slide];
+      root.querySelector('.lp').dataset.kind = slide.kind || '';
+      root.querySelector('.lp').dataset.layout = slide.layout || 'stage';
+      $('title').textContent = slide.title;
+      $('chapter').textContent = slide.kicker || slide.chapter || '';
+      $('index').querySelectorAll('button').forEach((b, i) => { b.className = i < state.slide ? 'done' : ''; i === state.slide ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
+      mountInputs(); mountSources();
+    }
+    function seek(query = {}) {
+      pause();
+      const i = query.slide ?? 0;
+      if (!Number.isInteger(i) || i < 0 || i >= slides.length) throw new Error('Slide index out of range');
+      const k = query.step ?? 0;
+      if (!Number.isInteger(k) || k < 0 || k >= slides[i].steps.length) throw new Error('Step index out of range');
+      const time = query.time ?? slides[i].steps[k].duration;
+      if (!Number.isFinite(time) || time < 0) throw new Error('Invalid local time');
+      state = { slide: i, step: k, time: Math.min(time, slides[i].steps[k].duration), inputs: normalize(i, query.inputs || {}) };
+      mountSlide(); render();
+      return getState();
+    }
+    function updateInputs(patch) {
+      pause(); state.inputs = normalize(state.slide, { ...state.inputs, ...patch });
+      render(); return getState();
+    }
+    function tick(now) {
+      if (!playing) return;
+      state.time = Math.min(duration(), (now - clock) / 1000);
+      render();
+      if (state.time >= duration()) {
+        if (sequence && !lastStep()) { state.step++; state.time = 0; clock = now; }
+        else { pause(); return; }
+      }
+      raf = requestAnimationFrame(tick);
+    }
+    function start(wholeScene) {
+      sequence = wholeScene;
+      if (media.matches || duration() === 0) { state.time = duration(); pause(); render(); return; }
+      playing = true; $('caption').setAttribute('aria-live', 'off');
+      clock = performance.now() - state.time * 1000;
+      raf = requestAnimationFrame(tick);
+    }
+    function nextStep({ animate = true } = {}) {
+      pause();
+      if (lastStep()) return getState();
+      state.step++; state.time = animate && !media.matches ? 0 : duration();
+      render();
+      if (animate && !media.matches) start(false);
+      return getState();
+    }
+    function previousStep() { pause(); state.step = Math.max(0, state.step - 1); state.time = duration(); render(); return getState(); }
+    function reset() { pause(); state.step = 0; state.time = 0; render(); start(false); return getState(); }
+    function play() {
+      pause();
+      if (state.time >= duration()) {
+        if (lastStep()) { state.step = 0; state.time = 0; }
+        else { state.step++; state.time = 0; }
+      }
+      start(true);
+    }
+    function replay() { pause(); state.time = 0; render(); start(false); }
+    function goToSlide(i, { atEnd = false } = {}) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      drafts.set(state.slide, state.inputs);
+      const step = atEnd ? slides[i].steps.length - 1 : 0;
+      seek({ slide: i, step, time: atEnd ? undefined : 0, inputs: drafts.get(i) || {} });
+      if (!atEnd) start(false); // entering a screen plays its first step, then waits
+    }
+    // The single forward action: finish a running step, else advance a step, else the next screen.
+    function proceed() {
+      if (playing) { pause(); state.time = duration(); render(); return getState(); }
+      if (blocked()) return getState();
+      if (!lastStep()) return nextStep();
+      if (!lastSlide()) goToSlide(state.slide + 1);
+      return getState();
+    }
+    function back() {
+      if (playing || state.step > 0) return previousStep();
+      if (state.slide > 0) goToSlide(state.slide - 1, { atEnd: true });
+      return getState();
+    }
+    function toggleSources(force) {
+      const drawer = $('drawer'), open = force ?? drawer.hidden;
+      drawer.hidden = !open;
+      root.querySelectorAll('[data-command="sources"]')[0].setAttribute('aria-expanded', String(open));
+    }
+    const commands = { continue: proceed, back, replay, sources: () => toggleSources(), nextStep, previousStep, reset, play, pause, previousSlide: () => goToSlide(state.slide - 1), nextSlide: () => goToSlide(state.slide + 1) };
+    root.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button || !root.contains(button) || button.disabled) return;
+      if (button.dataset.slide !== undefined) goToSlide(Number(button.dataset.slide));
+      else if (button.dataset.choice) updateInputs({ [button.dataset.choice]: button.dataset.value });
+      else if (commands[button.dataset.command]) commands[button.dataset.command]();
+    });
+    root.addEventListener('input', event => {
+      const key = event.target.dataset.input;
+      if (key) updateInputs({ [key]: event.target.type === 'range' || event.target.type === 'number' ? Number(event.target.value) : event.target.value });
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !$('drawer').hidden) { toggleSources(false); return; }
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || document.querySelector('dialog[open]') || event.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+      const action = { ArrowRight: proceed, ArrowLeft: back, PageDown: proceed, PageUp: back }[event.key];
+      if (action) { event.preventDefault(); action(); }
+      if (event.code === 'Space' && !event.target.closest('button,a,summary')) { event.preventDefault(); proceed(); }
+    });
+    const api = {
+      ready: false, seek, getState, updateInputs, nextStep, previousStep, reset, play, pause, replay, proceed, back,
+      get playing() { return playing; },
+      getManifest: () => ({ title, lang, sources: clone(sources), slides: slides.map(s => ({ id: s.id, kind: s.kind || '', kicker: s.kicker || s.chapter || '', title: s.title, sources: clone(s.sources || []), auditDefault: s.auditDefault !== false, steps: s.steps.map(step => ({ ...step })), initialInputs: clone(s.initialInputs || {}), auditCases: clone(s.auditCases || []) })) }),
+      getCaptureRoot: () => $('scene')
+    };
+    api.readyPromise = Promise.all([
+      document.fonts.ready,
+      ...resources.map(src => new Promise((resolve, reject) => { const image = new Image(); image.onload = resolve; image.onerror = () => reject(new Error(`Asset failed: ${src.slice(0, 100)}`)); image.src = src; }))
+    ]).then(() => { seek({ slide: 0, step: 0, time: 0 }); start(false); api.ready = true; return api; }).catch(error => { api.error = error.message; $('scene').textContent = `${t.failed}: ${error.message}`; throw error; });
+    return api;
+  }
+  global.LessonPlayer = Object.freeze({ create });
+})(window);
+
+</script><script>
+const M = LessonMotion, K = LessonKit, esc = M.escape;
+const BUCKET = 'relatorios-financeiro', OBJ = '2026/dez.csv', ROLE = 'app-relatorios';
+const REQ_ARN = `arn:aws:s3:::${BUCKET}/${OBJ}`;
+
+// Pílula de resultado (permitido/negado) dentro de um SVG.
+function verdict(x, y, ok, text, e = { opacity: 1, y: 0 }, w = 260) {
+  return `<g ${K.rise(e)}><rect x="${x - w / 2}" y="${y - 30}" width="${w}" height="60" rx="30" fill="var(--${ok ? 'good' : 'bad'}-soft)"/>
+    <text class="tb c ${ok ? 'good' : 'bad'}" x="${x}" y="${y + 10}" style="font-size:26px">${text}</text></g>`;
+}
+// Mock de código/terminal próprio: linhas entram juntas, um índice pode ficar destacado.
+function codeMock({ title, lines, hl = -1, time = 9, badge = 'simulação' }) {
+  const out = lines.map((l, i) => { const e = M.enter(time, .05 + i * .05, .35, 6); return `<span class="code-line ${l.cls || ''} ${i === hl ? 'hl' : ''}" style="${e.style}">${l.html ?? esc(l.text)}</span>`; }).join('');
+  return `<div class="sc-center"><div class="mock" data-qa-text="codigo"><div class="mock-bar"><i></i><i></i><i></i><span>${esc(title)}</span><em>${esc(badge)}</em></div><pre>${out}</pre></div></div>`;
+}
+// Quebra um texto em linhas de até n caracteres.
+const wrap = (text, n) => text.split(' ').reduce((ls, w) => { const l = ls[ls.length - 1]; if (l && (l + ' ' + w).length <= n) ls[ls.length - 1] = l + ' ' + w; else ls.push(w); return ls; }, []);
+// Casa um ARN de pedido com o Resource de um statement (curinga *).
+const matches = (pattern, arn) => new RegExp('^' + pattern.split('*').map(s => s.replace(/[.?+^$()[\]{}|\\]/g, '\\$&')).join('.*') + '$').test(arn);
+
+// ─── Tela 1 · abertura ───
+const abertura = {
+  id: 'abertura', kind: 'abertura', kicker: 'Políticas IAM', title: 'O Allow está escrito. Por que a AWS disse não?',
+  steps: [{ id: 'pedido', label: '', duration: 1.6 }, { id: 'negado', label: '', duration: 1.0 }],
+  render({ state, time }) {
+    const a = M.enter(state.step === 0 ? time : 9, .1), b = M.enter(state.step === 0 ? time : 9, .3), p = M.enter(state.step === 0 ? time : 9, .55);
+    const go = state.step === 0 ? M.segment(time, .8, 1.5, M.easeInOutCubic) : 1, no = M.enter(state.step === 1 ? time : 0, .1, .5);
+    const body = `<g ${K.rise(a)}><rect class="box" x="10" y="70" width="270" height="170" rx="24"/><text class="tb c" x="145" y="148" data-qa-text="app">app-relatorios</text><text class="tm c" x="145" y="186">role da aplicação</text></g>
+      <g ${K.rise(b)}><rect class="box soft" x="720" y="70" width="270" height="170" rx="24"/><text class="tb c" x="855" y="140" data-qa-text="bucket">bucket S3</text><text class="mono c" x="855" y="182" style="font-size:20px">relatorios-financeiro</text><text class="tm c" x="855" y="214">2026/dez.csv</text></g>
+      <g ${K.rise(p)}><rect x="395" y="0" width="210" height="56" rx="14" fill="var(--good-soft)"/><text class="t c good" x="500" y="37" style="font-size:22px" data-qa-text="allow">Allow s3:GetObject</text></g>
+      <path class="line" d="M290 155 H${M.lerp(290, 560, go)}"/>
+      <g ${K.op(no.opacity)}><text class="tb c bad" x="600" y="168" style="font-size:46px">✕</text>${verdict(500, 300, false, 'AccessDenied', no)}</g>`;
+    const tall = `<g ${K.rise(a)}><rect class="box" x="20" y="10" width="340" height="130" rx="22"/><text class="tb c" x="190" y="70">app-relatorios</text><text class="tm c" x="190" y="108">role da aplicação</text></g>
+      <g ${K.rise(p)}><rect x="85" y="168" width="210" height="52" rx="14" fill="var(--good-soft)"/><text class="t c good" x="190" y="202" style="font-size:22px">Allow s3:GetObject</text></g>
+      <path class="line" d="M190 230 V${M.lerp(230, 330, go)}"/><g ${K.op(no.opacity)}><text class="tb c bad" x="190" y="360" style="font-size:44px">✕</text></g>
+      <g ${K.rise(b)}><rect class="box soft" x="20" y="390" width="340" height="140" rx="22"/><text class="tb c" x="190" y="446">bucket S3</text><text class="mono c" x="190" y="484" style="font-size:20px">relatorios-financeiro</text><text class="tm c" x="190" y="514">2026/dez.csv</text></g>
+      ${verdict(190, 580, false, 'AccessDenied', no)}`;
+    return { html: K.diagram(body, { w: 1000, h: 340, narrow: { body: tall, w: 380, h: 620 } }), caption: state.step === 0 ? 'A aplicação usa uma role com Allow para ler o bucket e pede o arquivo dez.csv.' : 'E recebe AccessDenied. Nesta aula você descobre por quê e aprende a ler esse erro.' };
+  }
+};
+
+// ─── Tela 2 · mock do erro ───
+const erro = {
+  id: 'erro', kind: 'mock', kicker: 'Na prática', title: 'Primeiro, o erro como ele aparece', sources: ['s3403', 'denied'],
+  steps: [{ id: 'digitar', label: '', duration: 2.6 }, { id: 'erro', label: '', duration: .9 }, { id: 'motivo', label: '', duration: .8 }],
+  render({ state, time }) {
+    const script = [
+      [{ type: true, text: `aws s3api get-object --bucket ${BUCKET} --key ${OBJ} dez.csv`, at: .2, cps: 32 }],
+      [{ text: 'An error occurred (AccessDenied) when calling the GetObject operation:', at: .05, cls: 'err' },
+       { text: `User: arn:aws:sts::111122223333:assumed-role/${ROLE}/i-0abc123`, at: .25 },
+       { text: 'is not authorized to perform: s3:GetObject', at: .4 }],
+      [{ text: 'because no identity-based policy allows the s3:GetObject action', at: .05, hl: .15 }]
+    ];
+    const cap = ['Rodamos o mesmo pedido no terminal, com a credencial da role.', 'A AWS diz quem pediu e o quê: a role app-relatorios quer s3:GetObject.', 'E o motivo: nenhuma política de identidade permite. Mas o Allow está lá.'][state.step];
+    return { html: K.terminal(state, time, script, { title: 'terminal · conta 111122223333' }), caption: cap };
+  }
+};
+
+// ─── Tela 3 · o pedido tem três partes ───
+const pedido = {
+  id: 'pedido', kind: 'explicar', kicker: 'Vocabulário', title: 'Todo pedido tem três partes',
+  steps: [{ id: 'partes', label: '', duration: 1.3 }],
+  render({ time }) {
+    const row = (i, k, v, mono) => { const e = M.enter(time, .2 + i * .25, .5); return `<g ${K.rise(e)}><rect class="box" x="0" y="${i * 120}" width="640" height="100" rx="18"/><text class="tm" x="28" y="${i * 120 + 40}">${k}</text><text class="${mono ? 'mono' : 't'}" x="28" y="${i * 120 + 78}" style="${mono ? 'font-size:18px' : ''}" data-qa-text="parte${i}">${v}</text></g>`; };
+    const visual = `<svg viewBox="0 0 640 340" role="img">${row(0, 'Quem', 'role app-relatorios')}${row(1, 'Ação', 's3:GetObject', true)}${row(2, 'Recurso', `arn:aws:s3:::${BUCKET}/${OBJ}`, true)}</svg>`;
+    return { html: K.split({ say: 'A AWS avalia um <span class="sc-term">pedido</span>: quem, qual ação, em qual recurso.', sub: 'Cada Allow ou Deny só vale se casar com essas três partes.', visual }), caption: 'Guarde estas três partes: a aula inteira é comparar política com pedido.' };
+  }
+};
+
+// ─── Tela 4 · a política da role ───
+const policyLines = res => [
+  { text: '{' }, { html: '  <span class="jk">"Version"</span>: <span class="js">"2012-10-17"</span>,' }, { html: '  <span class="jk">"Statement"</span>: [{' },
+  { html: '    <span class="jk">"Effect"</span>: <span class="js">"Allow"</span>,' }, { html: '    <span class="jk">"Action"</span>: <span class="js">"s3:GetObject"</span>,' },
+  { html: `    <span class="jk">"Resource"</span>: <span class="js">"arn:aws:s3:::${res}"</span>` }, { text: '  }]' }, { text: '}' }];
+const politica = {
+  id: 'politica', kind: 'mock', kicker: 'A revelação', title: 'Agora, a política da role',
+  steps: [{ id: 'json', label: '', duration: 1.0 }, { id: 'resource', label: '', duration: .6 }],
+  render({ state, time }) {
+    return { html: codeMock({ title: `${ROLE} · política de identidade`, lines: policyLines(BUCKET), hl: state.step === 1 ? 5 : -1, time: state.step === 0 ? time : 9 }),
+      caption: state.step === 0 ? 'Effect Allow e Action s3:GetObject. Até aqui, casa com o pedido.' : 'O Resource é o bucket. O pedido é um objeto dentro dele: são recursos diferentes.' };
+  }
+};
+
+// ─── Tela 5 · casar o Resource (interativo) ───
+const RES = { bucket: BUCKET, tudo: `${BUCKET}/*`, pasta: `${BUCKET}/2026/*`, outra: `${BUCKET}/2025/*` };
+const casar = {
+  id: 'casar', kind: 'diagrama', kicker: 'O mecanismo', title: 'O Resource precisa casar com o objeto', sources: ['single'],
+  initialInputs: { res: 'bucket' },
+  controls: [{ key: 'res', type: 'choice', label: 'Resource da política', options: [{ value: 'bucket', label: 'relatorios-financeiro' }, { value: 'tudo', label: '…/*' }, { value: 'pasta', label: '…/2026/*' }, { value: 'outra', label: '…/2025/*' }] }],
+  auditCases: [{ id: 'tudo', inputs: { res: 'tudo' } }, { id: 'pasta', inputs: { res: 'pasta' } }, { id: 'outra', inputs: { res: 'outra' } }],
+  steps: [{ id: 'escolher', label: '', duration: .5 }, { id: 'comparar', label: '', duration: .9 }],
+  render({ state, time }) {
+    const pat = `arn:aws:s3:::${RES[state.inputs.res]}`, ok = matches(pat, REQ_ARN);
+    const v = M.enter(state.step === 1 ? time : 0, .15, .5);
+    const body = `<text class="tm" x="0" y="40">Pedido</text><rect class="box" x="0" y="58" width="1000" height="80" rx="16"/><text class="mono" x="28" y="108" data-qa-text="arn-pedido">${REQ_ARN}</text>
+      <text class="tm" x="0" y="200">Resource da política</text><rect class="box soft" x="0" y="218" width="1000" height="80" rx="16" ${state.step === 1 ? `stroke="var(--${ok ? 'good' : 'bad'})"` : ''}/><text class="mono" x="28" y="268" data-qa-text="arn-politica">${esc(pat)}</text>
+      ${state.step === 1 ? verdict(500, 370, ok, ok ? 'casa: Allow vale' : 'não casa', v, 320) : ''}`;
+    const split2 = s => { const i = s.indexOf(':::') + 3; return [s.slice(0, i), s.slice(i)]; };
+    const [p1, p2] = split2(REQ_ARN), [q1, q2] = split2(pat);
+    const tall = `<text class="tm" x="0" y="34">Pedido</text><rect class="box" x="0" y="50" width="460" height="110" rx="16"/><text class="mono" x="20" y="94" style="font-size:19px">${p1}</text><text class="mono" x="20" y="132" style="font-size:19px">${p2}</text>
+      <text class="tm" x="0" y="214">Resource da política</text><rect class="box soft" x="0" y="230" width="460" height="110" rx="16" ${state.step === 1 ? `stroke="var(--${ok ? 'good' : 'bad'})"` : ''}/><text class="mono" x="20" y="274" style="font-size:19px">${q1}</text><text class="mono" x="20" y="312" style="font-size:19px">${esc(q2)}</text>
+      ${state.step === 1 ? verdict(230, 410, ok, ok ? 'casa: Allow vale' : 'não casa', v, 300) : ''}`;
+    const msg = { bucket: 'Sem /*, o Resource aponta só para o bucket. GetObject age no objeto, então não casa.', tudo: 'Com /*, vale para qualquer objeto do bucket, inclusive 2026/dez.csv.', pasta: '2026/* também casa e é mais restrito: só os objetos dessa pasta.', outra: '2025/* não casa com 2026/dez.csv. O pedido continua sem Allow.' };
+    return { html: K.diagram(body, { w: 1000, h: 410, narrow: { body: tall, w: 460, h: 450 } }), caption: state.step === 0 ? 'Troque o Resource nos botões e continue para comparar com o pedido.' : msg[state.inputs.res] };
+  }
+};
+
+// ─── Tela 6 · negação implícita ───
+const implicita = {
+  id: 'implicita', kind: 'explicar', kicker: 'Vocabulário', title: 'Sem um Allow que case, a resposta é não', sources: ['single'],
+  steps: [{ id: 'ideia', label: '', duration: .9 }],
+  render({ time }) {
+    const e = M.enter(time, .2, .6);
+    const visual = `<svg viewBox="0 0 420 300" role="img"><g ${K.rise(e)}><rect class="box" x="10" y="20" width="400" height="160" rx="22"/>
+      <text class="t c" x="210" y="84">políticas da role</text><text class="tm c" x="210" y="126">nenhum Allow casou</text>
+      ${verdict(210, 240, false, 'negado por padrão', e, 300)}</g></svg>`;
+    return { html: K.split({ say: 'Por padrão, tudo é negado. Isso é a <span class="sc-term">negação implícita</span>.', read: 'A AWS não precisa de um Deny escrito para negar. Se nenhuma política tem um Allow que case com quem, ação e recurso, o pedido para aí. Foi o caso do dez.csv: o Allow existia, mas não casava. Na mensagem, isso aparece como “because no … allows”.', visual }), caption: 'Negação implícita quer dizer: ninguém disse sim.' };
+  }
+};
+
+// ─── Tela 7 · Deny explícito ───
+const explicita = {
+  id: 'explicita', kind: 'explicar', kicker: 'Vocabulário', title: 'Um Deny escrito vence qualquer Allow', sources: ['single', 'denied'],
+  steps: [{ id: 'ideia', label: '', duration: 1.1 }],
+  render({ time }) {
+    const card = (i, txt, deny) => { const e = M.enter(time, .15 + i * .2, .5); return `<g ${K.rise(e)}><rect x="${deny ? 230 : 0}" y="${deny ? 40 : 20 + i * 90}" width="${deny ? 190 : 190}" height="${deny ? 160 : 70}" rx="16" fill="var(--${deny ? 'bad' : 'good'}-soft)"/><text class="t c ${deny ? 'bad' : 'good'}" x="${deny ? 325 : 95}" y="${deny ? 130 : 63 + i * 90}">${txt}</text></g>`; };
+    const r = M.enter(time, .8, .4);
+    const visual = `<svg viewBox="0 0 420 330" role="img">${card(0, 'Allow', false)}${card(1, 'Allow', false)}${card(2, 'Deny', true)}${verdict(210, 290, false, 'negado', r, 220)}</svg>`;
+    return { html: K.split({ say: 'Um <span class="sc-term">Deny explícito</span> em qualquer política vence todos os Allow.', read: 'Se a bucket policy tiver um Deny para a role, não importa quantos Allow a role tenha: o pedido é negado. A mensagem muda para “with an explicit deny in a …” e diz em que tipo de política está o Deny.', visual }), caption: 'Deny explícito é alguém dizendo não. Nenhum Allow passa por cima dele.' };
+  }
+};
+
+// ─── Tela 8 · modelo: três perguntas ───
+const GATES = [['1', 'Algum Deny', 'explícito casa?'], ['2', 'SCP e boundary', 'deixam passar?'], ['3', 'Algum Allow', 'casa?']];
+const modelo = {
+  id: 'modelo', kind: 'diagrama', kicker: 'O modelo', title: 'Três perguntas, sempre nesta ordem', sources: ['eval', 'single'],
+  steps: [{ id: 'g1', label: '', duration: 1.0 }, { id: 'g2', label: '', duration: .9 }, { id: 'g3', label: '', duration: .9 }, { id: 'fim', label: '', duration: .7 }],
+  render({ state, time }) {
+    const out = [['sim', 'negado'], ['não', 'negado'], ['não', 'negado']];
+    const gate = (i, x, y, vertical) => {
+      const on = i <= state.step, focus = i === state.step && i < 3, e = M.enter(i < state.step ? 9 : time, .05, .5);
+      if (!on) return '';
+      const [n, a, b] = GATES[i];
+      const box = `<g ${K.rise(e)}><rect x="${x}" y="${y}" width="270" height="150" rx="22" fill="var(--surface)" stroke="var(--${focus ? 'warm' : 'line'})" stroke-width="${focus ? 4 : 2.5}"/>
+        <circle cx="${x + 36}" cy="${y + 36}" r="20" fill="var(--${focus ? 'warm' : 'accent'})"/><text class="t c" x="${x + 36}" y="${y + 45}" style="fill:#fff;font-size:22px">${n}</text>
+        <text class="t c" x="${x + 135}" y="${y + 88}">${a}</text><text class="t c" x="${x + 135}" y="${y + 122}">${b}</text></g>`;
+      const exit = vertical ? `<path class="line" d="M${x + 270} ${y + 75} H${x + 320}"/><text class="tm" x="${x + 290}" y="${y + 60}" style="font-size:20px">${out[i][0]}</text><text class="t bad" x="${x + 330}" y="${y + 84}" style="font-size:22px">${out[i][1]}</text>`
+        : `<path class="line" d="M${x + 135} ${y + 150} V${y + 210}"/><text class="tm" x="${x + 147}" y="${y + 190}" style="font-size:20px">${out[i][0]}</text><text class="t c bad" x="${x + 135}" y="${y + 240}" style="font-size:22px">${out[i][1]}</text>`;
+      return box + `<g ${K.op(e.opacity)}>${exit}</g>`;
+    };
+    const fin = M.enter(state.step === 3 ? time : 0, .1, .5), arrow = (x1, x2, y, i) => i < state.step ? `<path class="line" d="M${x1} ${y} H${x2}"/>` : '';
+    const body = gate(0, 0, 30, false) + arrow(270, 340, 105, 0) + gate(1, 340, 30, false) + arrow(610, 680, 105, 1) + gate(2, 680, 30, false) + (state.step === 3 ? `<path class="line" d="M950 105 H1000"/><text class="tm" x="958" y="90" style="font-size:20px">sim</text>${verdict(1110, 105, true, 'permitido', fin, 210)}` : '');
+    const vy = i => 10 + i * 200, varrow = i => i < state.step ? `<path class="line" d="M135 ${vy(i) + 150} V${vy(i + 1)}"/>` : '';
+    const tall = gate(0, 0, vy(0), true) + varrow(0) + gate(1, 0, vy(1), true) + varrow(1) + gate(2, 0, vy(2), true) + (state.step === 3 ? `<path class="line" d="M135 ${vy(2) + 150} V${vy(3)}"/><text class="tm" x="147" y="${vy(3) - 14}" style="font-size:20px">sim</text>${verdict(135, vy(3) + 34, true, 'permitido', fin, 220)}` : '');
+    const cap = ['Primeiro: algum Deny explícito casa com o pedido? Se sim, acabou: negado.', 'Depois, as cercas: a SCP da organização e a boundary da role precisam deixar a ação passar.', 'Por fim: precisa existir um Allow que case, na role ou na política do recurso. Sem ele, negação implícita.', 'Passou pelas três: permitido. É um resumo da lógica da AWS que resolve quase toda questão da prova.'][state.step];
+    return { html: K.diagram(body, { w: 1220, h: 290, narrow: { body: tall, w: 440, h: 690 } }), caption: cap };
+  }
+};
+
+// ─── Tela 9 · cercas ───
+const cercas = {
+  id: 'cercas', kind: 'explicar', kicker: 'Vocabulário', title: 'SCP e boundary não dão permissão, só limitam', sources: ['boundary', 'eval'],
+  steps: [{ id: 'ideia', label: '', duration: 1.2 }],
+  render({ time }) {
+    const a = M.enter(time, .15, .5), b = M.enter(time, .4, .5), c = M.enter(time, .8, .5);
+    const visual = `<svg viewBox="0 0 460 380" role="img"><g ${K.rise(a)}><text class="t c" x="120" y="30" style="font-size:22px">role permite</text><circle cx="160" cy="215" r="140" fill="var(--accent)" fill-opacity=".12" stroke="var(--accent)" stroke-width="2.5"/><text class="mono c" x="95" y="222" style="font-size:22px">s3:*</text></g>
+      <g ${K.rise(b)}><text class="t c" x="345" y="30" style="font-size:22px">cerca deixa</text><circle cx="310" cy="215" r="140" fill="var(--warm)" fill-opacity=".12" stroke="var(--warm)" stroke-width="2.5"/><text class="mono c" x="385" y="222" style="font-size:20px">ec2:*</text></g>
+      <g ${K.op(c.opacity)}><text class="tb c" x="235" y="200" style="font-size:24px">vale</text><text class="mono c" x="235" y="234" style="font-size:15px">s3:GetObject</text></g></svg>`;
+    return { html: K.split({ say: '<span class="sc-term">SCP</span> e <span class="sc-term">permissions boundary</span> são cercas: só limitam.', read: 'A SCP vem da AWS Organizations e vale para contas inteiras. A permissions boundary fica presa a uma role ou a um usuário. Nenhuma das duas concede nada: a permissão final é o que a role permite dentro do que a cerca deixa, a interseção dos dois círculos.', visual }), caption: 'A cerca deixa s3:GetObject e ec2:*, a role permite s3:*. Só s3:GetObject está nos dois: é o que vale.' };
+  }
+};
+
+// ─── Tela 10 · simulador ───
+function avaliar({ role, bucket, cerca }) {
+  if (role === 'deny') return { gate: 0, ok: false, msg: 'with an explicit deny in an identity-based policy' };
+  if (bucket === 'deny') return { gate: 0, ok: false, msg: 'with an explicit deny in a resource-based policy' };
+  if (cerca === 'scp') return { gate: 1, ok: false, msg: 'because no service control policy allows the s3:GetObject action' };
+  if (cerca === 'boundary') return { gate: 1, ok: false, msg: 'because no permissions boundary allows the s3:GetObject action' };
+  if (role === 'allow' || bucket === 'allow') return { gate: 2, ok: true, msg: '' };
+  return { gate: 2, ok: false, msg: 'because no identity-based policy allows the s3:GetObject action' };
+}
+const simulador = {
+  id: 'simulador', kind: 'diagrama', kicker: 'Experimente', title: 'Monte o caso e veja quem decide', sources: ['eval', 'denied'],
+  initialInputs: { role: 'allow', bucket: 'nada', cerca: 'nenhuma' },
+  controls: [
+    { key: 'role', type: 'choice', label: 'Role', options: [{ value: 'allow', label: 'Allow' }, { value: 'nada', label: 'nada' }, { value: 'deny', label: 'Deny' }] },
+    { key: 'bucket', type: 'choice', label: 'Bucket policy', options: [{ value: 'allow', label: 'Allow' }, { value: 'nada', label: 'nada' }, { value: 'deny', label: 'Deny' }] },
+    { key: 'cerca', type: 'choice', label: 'Cerca', options: [{ value: 'nenhuma', label: 'nenhuma' }, { value: 'scp', label: 'SCP sem S3' }, { value: 'boundary', label: 'boundary sem GetObject' }] }],
+  auditCases: [{ id: 'deny-bucket', inputs: { role: 'allow', bucket: 'deny', cerca: 'nenhuma' } }, { id: 'scp', inputs: { role: 'allow', bucket: 'allow', cerca: 'scp' } }, { id: 'so-bucket', inputs: { role: 'nada', bucket: 'allow', cerca: 'nenhuma' } }, { id: 'nada', inputs: { role: 'nada', bucket: 'nada', cerca: 'nenhuma' } }],
+  steps: [{ id: 'montar', label: '', duration: .4 }, { id: 'avaliar', label: '', duration: 1.8 }],
+  render({ state, time }) {
+    const r = avaliar(state.inputs), t = state.step === 1 ? time : 0;
+    // Cada portão acende em sequência até o que decide; os seguintes ficam apagados.
+    const lit = i => state.step === 1 && i <= r.gate && t >= .2 + i * .45;
+    const color = i => !lit(i) ? 'line' : i < r.gate ? 'good' : r.ok ? 'good' : 'bad';
+    const g = (i, x, y) => `<rect x="${x}" y="${y}" width="300" height="120" rx="20" fill="var(--surface)" stroke="var(--${color(i)})" stroke-width="${lit(i) ? 4 : 2.5}"/>
+      <text class="t c" x="${x + 150}" y="${y + 52}" style="font-size:23px">${GATES[i][1]}</text><text class="t c" x="${x + 150}" y="${y + 86}" style="font-size:23px">${GATES[i][2]}</text>`;
+    const v = M.enter(t, .3 + r.gate * .45, .5), done = state.step === 1 && t >= .3 + r.gate * .45;
+    const res = done ? verdict(r.ok ? 500 : 500, 230, r.ok, r.ok ? 'permitido' : 'negado', v, 260) : '';
+    const msg = done && r.msg ? `<text class="mono c" x="500" y="310" style="font-size:20px;fill:var(--muted)" ${K.op(v.opacity)} data-qa-text="mensagem">${r.msg}</text>` : '';
+    const body = g(0, 0, 20) + g(1, 350, 20) + g(2, 700, 20) + res + msg;
+    const tall = g(0, 0, 10) + g(1, 0, 150) + g(2, 0, 290) + (done ? verdict(150, 470, r.ok, r.ok ? 'permitido' : 'negado', v, 260) : '') + (done && r.msg ? wrap(r.msg, 26).map((l, n) => `<text class="mono c" x="150" y="${540 + n * 26}" style="font-size:16px;fill:var(--muted)" ${K.op(v.opacity)}>${l}</text>`).join('') : '');
+    const why = r.ok ? `Passou pelas três perguntas: ${state.inputs.role === 'allow' ? 'a role' : 'a bucket policy'} tem um Allow que casa.` : r.gate === 0 ? 'Parou na pergunta 1: um Deny explícito vence, mesmo com Allow do outro lado.' : r.gate === 1 ? 'Parou na pergunta 2: a cerca não deixa a ação passar, mesmo com Allow.' : 'Chegou à pergunta 3 sem nenhum Allow: negação implícita.';
+    return { html: K.diagram(body, { w: 1000, h: 330, narrow: { body: tall, w: 300, h: 640 } }), caption: state.step === 0 ? 'Escolha o que cada política diz e continue para avaliar o pedido do dez.csv.' : why };
+  }
+};
+
+// ─── Práticas ───
+const q1 = K.quiz({
+  id: 'q-deny', kicker: 'Sua vez · prever', title: 'Allow de um lado, Deny do outro', sources: ['single'],
+  question: 'A role tem Allow s3:GetObject em relatorios-financeiro/*. A bucket policy tem Deny s3:GetObject para essa role. O que acontece?',
+  correct: 'deny', options: [{ value: 'permite', label: 'Permite: a role tem Allow' }, { value: 'deny', label: 'Nega: Deny explícito' }, { value: 'implicito', label: 'Nega: falta Allow' }],
+  feedback: { permite: 'O Allow da role casa, mas a pergunta 1 vem antes: um Deny explícito que casa nega o pedido, venha de onde vier.', deny: 'Isso. A pergunta 1 encontra o Deny da bucket policy e para ali. A mensagem traz “with an explicit deny in a resource-based policy”.', implicito: 'Allow existe e casa com o objeto. O que nega é o Deny escrito na bucket policy: negação explícita, decidida na pergunta 1.' }
+});
+const q2 = K.quiz({
+  id: 'q-boundary', kicker: 'Sua vez · variar', title: 'Uma role poderosa com cerca', sources: ['boundary'],
+  question: 'A role tem Allow s3:* em todos os recursos. A permissions boundary dela só permite s3:ListBucket. A role consegue s3:GetObject no dez.csv?',
+  correct: 'nao', options: [{ value: 'sim', label: 'Sim, s3:* inclui GetObject' }, { value: 'nao', label: 'Não, a boundary não deixa' }, { value: 'mesmo', label: 'Sim, ListBucket é do mesmo serviço' }],
+  feedback: { sim: 's3:* inclui GetObject, mas a boundary é uma cerca: vale só a interseção. Só s3:ListBucket está nos dois lados.', nao: 'Isso. A permissão final é a interseção: s3:* da role com s3:ListBucket da boundary. GetObject fica de fora.', mesmo: 'A boundary compara ação por ação. Permitir s3:ListBucket não libera s3:GetObject, mesmo sendo do S3.' }
+});
+const q3 = K.quiz({
+  id: 'q-scp', kicker: 'Sua vez · diagnosticar', title: 'Quem consegue resolver?', sources: ['denied'],
+  question: 'A mensagem termina com “with an explicit deny in a service control policy”. O que resolve?',
+  correct: 'org', options: [{ value: 'role', label: 'Adicionar Allow na role' }, { value: 'bucket', label: 'Adicionar Allow na bucket policy' }, { value: 'org', label: 'Ajustar a SCP na Organizations' }],
+  feedback: { role: 'Um Allow novo não vence Deny explícito. O Deny está na SCP, então a mudança tem que ser lá.', bucket: 'A bucket policy também não passa por cima de um Deny. Ele está na SCP, que fica na AWS Organizations.', org: 'Isso. A mensagem diz o tipo de política: service control policy. Quem administra a Organizations precisa mudar a SCP.' }
+});
+const q4 = K.quiz({
+  id: 'q-conta', kicker: 'Sua vez · outra conta', title: 'Só um lado disse sim', sources: ['cross'],
+  question: 'A role auditoria, da conta 444455556666, tem Allow s3:GetObject em relatorios-financeiro/*. A bucket policy não cita essa conta. Resultado?',
+  correct: 'falta', options: [{ value: 'permite', label: 'Permite' }, { value: 'falta', label: 'Nega: falta a bucket policy' }, { value: 'deny', label: 'Nega: Deny explícito' }],
+  feedback: { permite: 'Na mesma conta um Allow bastaria. Entre contas, a conta dona do bucket também precisa dizer sim na bucket policy.', falta: 'Isso. Duas avaliações: a conta 4444… permite, a conta 1111… não. Sem os dois sins, negado.', deny: 'Ninguém escreveu Deny. Falta o Allow na bucket policy: na conta dona, é uma negação implícita.' }
+});
+
+// ─── Tela 12 · prova real ───
+const correcao = {
+  id: 'correcao', kind: 'mock', kicker: 'Prova real', title: 'Com o Resource certo, o mesmo pedido passa', sources: ['s3403'],
+  steps: [{ id: 'politica', label: '', duration: 1.0 }, { id: 'pedido', label: '', duration: 2.8 }],
+  render({ state, time }) {
+    if (state.step === 0) return { html: codeMock({ title: `${ROLE} · política de identidade`, lines: policyLines(`${BUCKET}/*`), hl: 5, time }), caption: 'Trocamos o Resource para relatorios-financeiro/* e salvamos a política da role.' };
+    const script = [[], [{ type: true, text: `aws s3api get-object --bucket ${BUCKET} --key ${OBJ} dez.csv`, at: .1, cps: 40 },
+      { text: '{', at: 2.0 }, { text: '    "AcceptRanges": "bytes",', at: 2.05, cls: 'dim' }, { text: '    "ContentLength": 48213,', at: 2.1, cls: 'dim' }, { text: '    "ContentType": "text/csv",', at: 2.15, cls: 'ok', hl: 2.3 }, { text: '    "Metadata": {}', at: 2.2, cls: 'dim' }, { text: '}', at: 2.25 }]];
+    return { html: K.terminal({ ...state, step: 1 }, time, script, { title: 'terminal · conta 111122223333' }), caption: 'Mesmo pedido, agora com um Allow que casa: o S3 devolve o arquivo dez.csv.' };
+  }
+};
+
+// ─── Tela 13 · outra conta ───
+const outraConta = {
+  id: 'outra-conta', kind: 'diagrama', kicker: 'Variação', title: 'Outra conta precisa de dois sins', sources: ['cross'],
+  steps: [{ id: 'so-bucket', label: '', duration: 1.0 }, { id: 'so-role', label: '', duration: .8 }, { id: 'os-dois', label: '', duration: .8 }],
+  render({ state, time }) {
+    const sides = [[false, true], [true, false], [true, true]][state.step], ok = sides[0] && sides[1];
+    const e = M.enter(time, .1, .5), v = M.enter(time, .4, .5);
+    const acct = (x, conta, nome, sub, yes, w = 420) => `<rect class="box" x="${x}" y="10" width="${w}" height="230" rx="24"/><text class="tm" x="${x + 26}" y="50">conta ${conta}</text><text class="tb" x="${x + 26}" y="100">${nome}</text><text class="tm" x="${x + 26}" y="138">${sub}</text>
+      <g ${K.rise(e)}><rect x="${x + 26}" y="164" width="${w - 52}" height="52" rx="14" fill="var(--${yes ? 'good' : 'bad'}-soft)"/><text class="t ${yes ? 'good' : 'bad'}" x="${x + 46}" y="198" style="font-size:22px">${yes ? 'Allow s3:GetObject' : 'não permite'}</text></g>`;
+    const body = acct(0, '444455556666', 'role auditoria', 'política de identidade', sides[0]) + `<path class="line" d="M430 125 H570"/>` + acct(580, '111122223333', 'bucket', 'bucket policy', sides[1]) + verdict(500, 300, ok, ok ? 'permitido' : 'negado', v, 240);
+    const accTall = (y, conta, nome, sub, yes) => `<rect class="box" x="0" y="${y}" width="400" height="200" rx="22"/><text class="tm" x="24" y="${y + 40}">conta ${conta}</text><text class="tb" x="24" y="${y + 84}">${nome}</text><text class="tm" x="24" y="${y + 118}">${sub}</text>
+      <g ${K.rise(e)}><rect x="24" y="${y + 136}" width="352" height="46" rx="12" fill="var(--${yes ? 'good' : 'bad'}-soft)"/><text class="t ${yes ? 'good' : 'bad'}" x="42" y="${y + 167}" style="font-size:21px">${yes ? 'Allow s3:GetObject' : 'não permite'}</text></g>`;
+    const tall = accTall(0, '444455556666', 'role auditoria', 'política de identidade', sides[0]) + `<path class="line" d="M200 205 V245"/>` + accTall(250, '111122223333', 'bucket', 'bucket policy', sides[1]) + verdict(200, 510, ok, ok ? 'permitido' : 'negado', v, 240);
+    const cap = ['A conta 4444… quer ler o dez.csv. Só a bucket policy permite: negado, falta o sim da própria conta 4444….', 'Agora só a role auditoria permite: negado também, porque o dono do bucket não autorizou.', 'Com os dois sins, permitido. Entre contas, a AWS avalia nas duas e exige Allow nas duas.'][state.step];
+    return { html: K.diagram(body, { w: 1000, h: 340, narrow: { body: tall, w: 400, h: 550 } }), caption: cap };
+  }
+};
+
+// ─── Tela 14 · mesma conta x outra conta ───
+const comparar = {
+  id: 'comparar', kind: 'explicar', kicker: 'Por quê', title: 'Mesma conta: um sim basta. Outra conta: dois', sources: ['eval', 'cross'],
+  steps: [{ id: 'ideia', label: '', duration: 1.0 }],
+  render({ time }) {
+    const a = M.enter(time, .15, .5), b = M.enter(time, .45, .5);
+    const col = (x, e, head, line1, line2, opsym) => `<g ${K.rise(e)}><rect class="box" x="${x}" y="0" width="230" height="300" rx="22"/><text class="t c" x="${x + 115}" y="48">${head}</text>
+      <rect x="${x + 20}" y="80" width="190" height="64" rx="14" class="soft"/><text class="t c acc" x="${x + 115}" y="121" style="font-size:22px">${line1}</text>
+      <text class="tb c warm" x="${x + 115}" y="190">${opsym}</text>
+      <rect x="${x + 20}" y="216" width="190" height="64" rx="14" class="soft"/><text class="t c acc" x="${x + 115}" y="257" style="font-size:22px">${line2}</text></g>`;
+    const visual = `<svg viewBox="0 0 480 300" role="img">${col(0, a, 'mesma conta', 'role', 'bucket policy', 'OU')}${col(250, b, 'outra conta', 'role', 'bucket policy', 'E')}</svg>`;
+    return { html: K.split({ say: 'Na mesma conta, <span class="sc-term">um Allow basta</span>. Entre contas, precisa dos dois.', read: 'Dentro da conta 1111…, um Allow na role ou um Allow na bucket policy que cite a role já resolve. Quando o pedido vem de outra conta, a AWS faz duas avaliações: a conta de quem pede precisa permitir a ação, e a conta dona do recurso precisa permitir quem vem de fora. Um Deny explícito em qualquer lado nega nos dois casos.', visual }), caption: 'Na prova, “acesso entre contas” quase sempre pede política dos dois lados.' };
+  }
+};
+
+// ─── Tela 18 · na prova ───
+const naProva = {
+  id: 'na-prova', kind: 'explicar', kicker: 'Na prova', title: 'Quando a questão disser isto, pense nisto', sources: ['guia', 'eval'],
+  steps: [{ id: 'cards', label: '', duration: 1.2 }],
+  render({ time }) {
+    return { html: K.cards([
+      { icon: '⛔', text: 'SCP', sub: '“bloquear em todas as contas da organização, até para os admins delas”' },
+      { icon: '▢', text: 'Permissions boundary', sub: '“deixar o time criar roles sem ganhar mais poder”' },
+      { icon: '⇄', text: 'Bucket policy + política na outra conta', sub: '“outra conta precisa ler o bucket”' },
+      { icon: '✕', text: 'Deny explícito', sub: '“uma regra precisa vencer qualquer Allow”' }], time), caption: 'Leia a frase da questão e procure qual das três perguntas ela está testando.' };
+  }
+};
+
+// ─── Tela 19 · resumo ───
+const resumo = {
+  id: 'resumo', kind: 'resumo', kicker: 'Resumo', title: 'Três perguntas para qualquer AccessDenied',
+  steps: [{ id: 'cards', label: '', duration: 1.1 }],
+  render({ time }) {
+    return { html: K.cards([
+      { icon: '1', text: 'Algum Deny explícito casa?', sub: 'Se sim, negado. Nenhum Allow vence.' },
+      { icon: '2', text: 'SCP e boundary deixam?', sub: 'Cercas só limitam, não dão acesso.' },
+      { icon: '3', text: 'Algum Allow casa?', sub: 'Quem, ação e recurso. Entre contas, dos dois lados.' }], time), caption: 'A última frase da mensagem de erro diz em qual pergunta o pedido parou.' };
+  }
+};
+
+window.lesson = LessonPlayer.create({
+  root: '#lesson', title: 'Por que meu Allow não funcionou?', lang: 'pt-BR',
+  sources: [
+    { id: 'eval', title: 'AWS IAM: Policy evaluation logic', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html', note: 'Mesma conta: identidade ou recurso; boundary e SCP como interseção. Consultado em 10/12/2026.' },
+    { id: 'single', title: 'AWS IAM: Policy evaluation for requests within a single account', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic_policy-eval-basics.html', note: 'Precisa de ao menos um Allow; Deny explícito sobrepõe. O fluxo em três perguntas da aula é uma simplificação.' },
+    { id: 'cross', title: 'AWS IAM: Cross-account policy evaluation logic', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic-cross-account.html', note: 'Duas avaliações; só permite se as duas permitirem.' },
+    { id: 'boundary', title: 'AWS IAM: Permissions boundaries for IAM entities', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html', note: 'Fora da aula: o caso em que a política do recurso cita a sessão da role.' },
+    { id: 'denied', title: 'AWS IAM: Troubleshoot access denied error messages', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/troubleshoot_access-denied.html', note: 'Formatos “because no … allows” e “with an explicit deny in a …”.' },
+    { id: 's3403', title: 'Amazon S3: Troubleshoot access denied (403 Forbidden) errors', url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/troubleshoot-403-errors.html', note: 'O motivo detalhado aparece na mesma conta ou organização. Contas, ARNs e a saída do get-object da aula são ilustrativos.' },
+    { id: 'guia', title: 'Guia do exame SAA-C03', url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html', note: 'Domínio 1, arquiteturas seguras.' }
+  ],
+  slides: [abertura, erro, pedido, politica, casar, implicita, explicita, modelo, cercas, simulador, q1, correcao, outraConta, comparar, q4, q2, q3, naProva, resumo]
+});
+</script></body></html>
