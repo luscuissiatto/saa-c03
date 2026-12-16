@@ -12,23 +12,23 @@ function tasksHtml(s) {
 }
 
 function renderToday(cur) {
-  const s = cur.session, due = S.dueList().length;
+  const s = cur.session, due = S.dayPending();
   if (!s) {
-    $('today').innerHTML = `<div class="box"><h3>${cur.plan.sessions.length ? 'Todas as sessões estão feitas.' : 'Ainda não há sessões.'}</h3><p class="note">${cur.plan.sessions.length ? `Mantenha a revisão do dia${due ? `: hoje são ${due} cartões` : ''} até a prova.` : 'Ajuste as datas e os dias de estudo acima.'}</p></div>`;
+    $('today').innerHTML = `<div class="box"><h3>${cur.plan.sessions.length ? 'Todas as sessões estão feitas.' : 'Ainda não há sessões.'}</h3><p class="note">${cur.plan.sessions.length ? `Mantenha os cartões do dia${due ? `: hoje são ${due}` : ''} até a prova.` : 'Ajuste as datas e os dias de estudo acima.'}</p></div>`;
     return;
   }
   const t = S.today(), when = s.date === t ? 'Hoje' : s.date < t ? `Era para ${S.fmt(s.date)}` : `Próxima: ${S.fmt(s.date)}`;
   const mins = s.tasks.reduce((a, x) => a + x.min, 0);
   const late = cur.behind ? `<p class="note"><b>${cur.behind} ${cur.behind > 1 ? 'sessões' : 'sessão'} depois desta também ${cur.behind > 1 ? 'estão' : 'está'} para trás.</b> Faça uma por dia, na ordem; o plano se ajusta sozinho.</p>` : '';
   $('today').innerHTML = `<div class="today"><div class="num">${String(s.n).padStart(2, '0')}<small>de ${cur.plan.sessions.length}</small></div>
-    <div class="box"><span class="when">${when} · cerca de ${mins} min · ${due ? `${due} cartões na revisão do dia` : 'nenhum cartão vencido hoje'}</span>
+    <div class="box"><span class="when">${when} · cerca de ${mins} min · ${due ? `${due} cartões para hoje` : 'cartões do dia feitos'}</span>
     <h3>${esc(S.sessionTitle(s))}</h3>${late}${tasksHtml(s)}${S.sessionDone(s) ? '<p class="allset">Sessão concluída.</p>' : ''}</div></div>`;
 }
 
 function renderDomains() {
   $('doms').innerHTML = S.domainProgress().map(d => {
     const f = d.total ? d.firm / d.total * 100 : 0, sv = d.total ? (d.seen - d.firm) / d.total * 100 : 0;
-    return `<a class="dom" href="flashcards.html?dominio=${d.id}&todo=new"><span class="w">${d.weight}<small>%</small></span><div>
+    return `<a class="dom" href="flashcards.html?dominio=${d.id}"><span class="w">${d.weight}<small>%</small></span><div>
       <h3>${esc(d.name)}</h3><div class="bar" role="img" aria-label="${d.firm} firmes e ${d.seen} vistos de ${d.total}"><i class="f" style="width:${f}%"></i><i class="s" style="width:${sv}%"></i></div>
       <p>${d.firm} firmes · ${d.seen} vistos de ${d.total} cartões${d.due ? ` · ${d.due} para revisar hoje` : ''}</p></div></a>`;
   }).join('');
@@ -51,7 +51,7 @@ function render() {
   const cur = S.current(S.buildPlan(cfg)), p = cur.plan, t = S.today();
   const left = S.diffDays(t, cfg.exam);
   $('summary').innerHTML = p.sessions.length
-    ? `<b>${p.sessions.length} sessões</b> de cerca de 1 hora até ${S.fmt(cfg.exam)}${left > 0 ? ` · faltam <b>${left} dias</b>` : ''} · ${p.sessions.filter(S.sessionDone).length} feitas`
+    ? `<b>${p.sessions.length} sessões</b> curtas até ${S.fmt(cfg.exam)}${left > 0 ? ` · faltam <b>${left} dias</b>` : ''} · ${p.sessions.filter(S.sessionDone).length} feitas`
     : '';
   $('warn').hidden = !p.warning; $('warn').textContent = p.warning;
   renderToday(cur); renderDomains(); renderCron(cur);

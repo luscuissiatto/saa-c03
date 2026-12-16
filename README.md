@@ -4,7 +4,7 @@ Material gratuito, em português, para a certificação **AWS Certified Solution
 
 **🔗 Acesse: [luscuissiatto.github.io/saa-c03](https://luscuissiatto.github.io/saa-c03/)**
 
-[Plano](https://luscuissiatto.github.io/saa-c03/plano.html) · [Resumos](https://luscuissiatto.github.io/saa-c03/resumos.html) · [Aulas animadas](https://luscuissiatto.github.io/saa-c03/aulas.html) · [Flashcards](https://luscuissiatto.github.io/saa-c03/flashcards.html) · [Quiz](https://luscuissiatto.github.io/saa-c03/flashcards.html#quiz)
+[Plano](https://luscuissiatto.github.io/saa-c03/plano.html) · [Aulas](https://luscuissiatto.github.io/saa-c03/aulas.html) · [Cartões do dia](https://luscuissiatto.github.io/saa-c03/flashcards.html)
 
 A ideia é simples: quase toda questão da prova se decide por uma ou duas palavras no enunciado, como "menor sobrecarga operacional", "UDP" ou "sem passar pela internet". Este site treina a ligação entre esse gatilho e o serviço certo.
 
@@ -12,19 +12,17 @@ A ideia é simples: quase toda questão da prova se decide por uma ou duas palav
 
 | | |
 |---|---|
-| **Plano até a prova** | Escolha a data da prova e os dias da semana: o site monta as sessões até lá (aprender, revisar, reforçar o domínio de maior peso e simulados no fim) e marca o que você já fez. |
-| **Resumos** | Os 4 domínios do exame explicados em texto curto, com tabela “como decidir” e as pegadinhas de cada tema. |
+| **Plano até a prova** | Escolha a data da prova e os dias da semana: o site monta sessões curtas até lá (as aulas do tema, os cartões do dia, reforço por domínio e simulados no fim) e marca o que você já fez. |
 | **Aula interativa** | “Por que meu Allow não funcionou?”: avaliação de políticas IAM em 19 telas, com simulador e prática com feedback. |
-| **Aulas animadas** | 19 aulas de cerca de um minuto. O diagrama se monta cena a cena, cada cena tem um título com a ideia principal, e a aula termina com uma cola “para a prova” e uma pergunta. |
-| **Flashcards** | 104 cartões com a pergunta na frente e o serviço certo, com o porquê, no verso. 57 estão marcados como essenciais. Revisão espaçada: o cartão que você acerta volta em 1, 3, 7, 14 e 30 dias; o que você erra volta amanhã. Filtro por domínio do exame. |
-| **Quiz** | Os mesmos cartões em múltipla escolha, com as alternativas que mais confundem. |
+| **Aulas animadas** | 20 aulas de cerca de um minuto. O diagrama se monta cena a cena, cada cena tem um título com a ideia principal, e a aula termina com uma cola “para a prova” e uma pergunta. |
+| **Cartões do dia** | No máximo 20 cartões por dia, de um banco de 104: primeiro os que vencem hoje, depois os novos (essenciais antes). Responda virando o cartão ou em múltipla escolha. Revisão espaçada: o que você acerta volta em 2, 4, 8, 15 e 30 dias; o que erra volta amanhã. |
 
 Temas das aulas:
 
 - **Segurança:** IAM (usuários, roles, políticas e SCP) · security group vs. NACL · criptografia com KMS, ACM e Secrets Manager · CloudTrail, Config, CloudWatch, GuardDuty e Inspector
 - **Rede:** gateways de rede · endpoints · ALB, NLB e GWLB · CloudFront vs. Global Accelerator · políticas do Route 53 · API Gateway, Storage Gateway e Gateway Load Balancer
 - **Resiliência:** RDS Multi-AZ vs. read replica · estratégias de DR · SQS e SNS · Kinesis, Firehose ou SQS · Auto Scaling
-- **Armazenamento e custo:** EBS, EFS, FSx ou S3 · classes do S3 · opções de compra do EC2 · migração com DataSync, Snowball, DMS e Transfer Family
+- **Armazenamento e custo:** EBS, EFS, FSx ou S3 · classes do S3 · opções de compra do EC2 · migração com DataSync, Snowball, DMS e Transfer Family · custo de rede e ferramentas de custo
 
 O progresso (revisão dos cartões, aulas feitas e plano) fica salvo no `localStorage` do navegador. Não há servidor, login nem coleta de dados.
 
@@ -44,16 +42,15 @@ O progresso (revisão dos cartões, aulas feitas e plano) fica salvo no `localSt
 ```
 index.html            página inicial (mostra a sessão de hoje do plano)
 plano.html            plano até a prova
-resumos.html          resumos dos 4 domínios e pegadinhas
 aulas.html            player das aulas animadas
 aulas/politicas-iam.html  aula interativa (arquivo único, gerado)
-flashcards.html       flashcards e quiz (quiz em flashcards.html#quiz)
+flashcards.html       cartões do dia (até 20; múltipla escolha em flashcards.html#quiz)
 assets/style.css      estilo compartilhado
 assets/cards.js       banco de cartões (edite aqui para adicionar)
-assets/flashcards.js  lógica dos flashcards e do quiz
+assets/flashcards.js  sessão diária de cartões
 assets/lessons-data.js  roteiro e diagramas das aulas (formato explicado no topo do arquivo)
 assets/aulas.js       player das aulas
-assets/study.js       domínios, unidades de estudo, revisão espaçada e geração do plano
+assets/study.js       domínios, unidades de estudo, revisão espaçada, limite diário e geração do plano
 assets/plano.js       página do plano
 ```
 

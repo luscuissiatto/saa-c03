@@ -274,5 +274,21 @@ window.LESSONS = [
   {t:"Parceiros com SFTP: Transfer Family",c:"Os parceiros continuam usando SFTP, FTPS ou FTP, e os arquivos caem direto no S3 ou EFS. O login pode vir do Active Directory.",s:"*",hl:"tf",f:[["sftp","tf","ok"],["tf","s3b","ok"]]},
   {t:"Uso contínuo? Storage Gateway",c:"Se os servidores locais vão continuar usando os arquivos, o Storage Gateway expõe NFS, SMB ou iSCSI no local e guarda na AWS. Para migrar uma vez, DataSync.",hl:"nas",f:[["nas","ds","ok"],["ds","s3","ok"]]}],
  regras:[["Copiar arquivos NFS/SMB para S3, EFS ou FSx","DataSync"],["Dezenas de TB com pouca banda ou prazo curto","Snowball"],["Migrar banco com pouco downtime","DMS (+ SCT se mudar de motor)"],["SFTP gerenciado gravando no S3","Transfer Family"],["Link dedicado, estável e privado","Direct Connect"]],
- q:{q:"É preciso migrar 70 TB de vídeos para o S3 em uma semana, com um link de 100 Mbps já ocupado. Qual opção?",o:["DataSync pela internet","Snowball Edge","S3 Transfer Acceleration"],c:1,e:"100 Mbps não leva 70 TB em uma semana. Com pouca banda e muito volume, a resposta é Snowball."}}
+ q:{q:"É preciso migrar 70 TB de vídeos para o S3 em uma semana, com um link de 100 Mbps já ocupado. Qual opção?",o:["DataSync pela internet","Snowball Edge","S3 Transfer Acceleration"],c:1,e:"100 Mbps não leva 70 TB em uma semana. Com pouca banda e muito volume, a resposta é Snowball."}},
+{t:"Custo de rede e ferramentas de custo", cat:"Armazenamento e custo",
+ n:{reg:[10,15,440,350,"zone","Região"],aza:[22,45,200,195,"zone","AZ a"],azb:[238,45,200,195,"zone","AZ b"],
+    e1:[35,80,170,52,"compute","EC2 A"],e2:[35,170,170,52,"compute","EC2 B","mesma AZ"],
+    e3:[252,80,170,52,"compute","EC2 C","outra AZ"],nat:[252,170,170,52,"net","NAT gateway","cobra por GB"],
+    s3:[252,285,170,52,"storage","S3"],
+    cf:[475,60,155,52,"net","CloudFront","borda"],net:[475,285,155,52,"user","Internet","usuários"],
+    ce:[30,70,280,58,"mon","Cost Explorer","onde vai o dinheiro"],bud:[340,70,280,58,"mon","AWS Budgets","alerta de orçamento"],
+    co:[30,210,280,58,"mon","Compute Optimizer","tamanho certo"],ta:[340,210,280,58,"mon","Trusted Advisor","recursos ociosos"]},
+ sc:[
+  {t:"Na mesma AZ, por IP privado: grátis",c:"Tráfego entre instâncias da mesma AZ, pelo IP privado, não é cobrado. Por isso o cluster placement group também economiza.",s:"reg aza azb e1 e2",hl:"e2",f:[["e1","e2","ok","grátis"]]},
+  {t:"Entre AZs: cobra por GB",c:"Cruzar de uma AZ para outra tem custo por GB, nos dois sentidos. Multi-AZ vale pela resiliência, mas réplicas e chamadas entre AZs entram na conta.",s:"reg aza azb e1 e2 e3",hl:"e3",f:[["e1","e3","alt","por GB"]]},
+  {t:"NAT gateway cobra cada GB",c:"Instâncias privadas que baixam muito do S3 pelo NAT pagam cada GB processado. Um gateway endpoint para o S3 é grátis e tira esse tráfego do NAT.",s:"reg aza azb e1 e2 e3 nat s3",hl:"nat s3",f:[["e3","nat","alt"],["nat","s3","alt","caro"],["e2","s3","ok","endpoint grátis"]]},
+  {t:"Sair para a internet custa; use a borda",c:"Entrar na AWS é grátis; sair para a internet é cobrado. Servir pelo CloudFront sai mais barato, e do S3 para o CloudFront a transferência não é cobrada.",s:"reg aza azb s3 cf net",hl:"cf",f:[["s3","cf","ok","sem custo"],["cf","net","ok"],["s3","net","alt","direto: mais caro"]]},
+  {t:"Quatro ferramentas de custo",c:"Cost Explorer mostra onde vai o dinheiro, Budgets avisa quando passar do orçamento, Compute Optimizer sugere o tamanho certo e Trusted Advisor aponta recursos ociosos.",s:"ce bud co ta"}],
+ regras:[["Reduzir custo de tráfego entre instâncias","Mesma AZ (cluster placement group)"],["Instâncias privadas baixando muito do S3","Gateway endpoint em vez do NAT"],["Diminuir o custo de saída para a internet","CloudFront na frente"],["Comparar gastos por serviço ou tipo de instância","Cost Explorer"],["Ser avisado ao passar do orçamento","AWS Budgets"],["Instâncias maiores do que precisam","Compute Optimizer"]],
+ q:{q:"A empresa quer receber um e-mail quando o gasto do mês passar de US$ 1.000. Qual serviço?",o:["Cost Explorer","AWS Budgets","Trusted Advisor"],c:1,e:"O Budgets dispara alertas quando o gasto real ou previsto passa do limite. O Cost Explorer só analisa."}}
 ];

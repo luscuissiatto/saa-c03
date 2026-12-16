@@ -54,10 +54,8 @@ section{margin-top:clamp(36px,5vw,64px)}
   <nav class="nav" aria-label="Seções">
     <a href="index.html" aria-current="page">Início</a>
     <a href="plano.html">Plano</a>
-    <a href="resumos.html">Resumos</a>
     <a href="aulas.html">Aulas</a>
-    <a href="flashcards.html">Flashcards</a>
-    <a href="flashcards.html#quiz">Quiz</a>
+    <a href="flashcards.html">Cartões do dia</a>
   </nav>
 </div></header>
 
@@ -68,12 +66,12 @@ section{margin-top:clamp(36px,5vw,64px)}
       <p class="lede">Quase toda questão da SAA-C03 se decide por uma ou duas palavras no enunciado: “menor sobrecarga”, “UDP”, “sem passar pela internet”. Aqui você treina a ligação entre o gatilho e o serviço certo, em português.</p>
       <div class="cta">
         <a class="btn red" href="plano.html">Abrir o plano de estudo</a>
-        <a class="btn" href="resumos.html">Ler os resumos</a>
+        <a class="btn" href="aulas.html">Assistir às aulas</a>
       </div>
       <div class="stats" id="stats">
         <div><b id="nLessons">9</b><span>aulas animadas</span></div>
         <div><b id="nCards">104</b><span>cartões</span></div>
-        <div><b id="nEss">57</b><span>essenciais</span></div>
+        <div><b>20</b><span>cartões por dia, no máximo</span></div>
       </div>
     </div>
     <div class="demo" aria-hidden="true">
@@ -90,7 +88,7 @@ section{margin-top:clamp(36px,5vw,64px)}
     <h2 id="t-hoje">Hoje</h2>
     <div class="todaybox">
       <div><span class="k" id="hWhen"></span><b id="hTitle"></b><span class="k" id="hMeta"></span></div>
-      <div class="cta2"><a class="btn red" href="plano.html">Ir para a sessão</a><a class="btn" href="flashcards.html?revisao=1" id="hDue">Revisão do dia</a></div>
+      <div class="cta2"><a class="btn red" href="plano.html">Ir para a sessão</a><a class="btn" href="flashcards.html" id="hDue">Cartões do dia</a></div>
     </div>
   </section>
 
@@ -99,28 +97,18 @@ section{margin-top:clamp(36px,5vw,64px)}
     <div class="rows">
       <a class="row" href="plano.html">
         <span class="n">01</span>
-        <div><h3>Plano até a prova</h3><p>Você põe a data da prova e os dias livres, e o plano monta sessões de uma hora na ordem dos domínios, com revisão espaçada e simulados no fim.</p></div>
+        <div><h3>Plano até a prova</h3><p>Você põe a data da prova e os dias livres, e o plano monta sessões curtas na ordem dos domínios: as aulas do tema e os cartões do dia.</p></div>
         <span class="go">Planejar</span>
       </a>
-      <a class="row" href="resumos.html">
-        <span class="n">02</span>
-        <div><h3>Resumos por domínio</h3><p>Os quatro domínios da prova explicados com calma: o que cada serviço resolve, como decidir entre os parecidos e as pegadinhas mais comuns.</p></div>
-        <span class="go">Ler</span>
-      </a>
       <a class="row" href="aulas.html">
-        <span class="n">03</span>
-        <div><h3>Aulas</h3><p>Aulas animadas de um minuto por tema e aulas interativas, passo a passo, para os assuntos que mais confundem, como a avaliação de políticas do IAM.</p></div>
+        <span class="n">02</span>
+        <div><h3>Aulas</h3><p>20 aulas animadas de cerca de um minuto, cada uma com uma cola “para a prova” e uma pergunta, e aulas interativas passo a passo para os temas que mais confundem, como a avaliação de políticas do IAM.</p></div>
         <span class="go">Assistir</span>
       </a>
       <a class="row" href="flashcards.html">
-        <span class="n">04</span>
-        <div><h3>Flashcards com revisão espaçada</h3><p>Pergunta na frente, serviço certo e o porquê no verso. O que você erra volta amanhã; o que acerta volta cada vez mais tarde. O progresso fica salvo no seu navegador.</p></div>
+        <span class="n">03</span>
+        <div><h3>Cartões do dia</h3><p>No máximo 20 por dia: primeiro os que vencem, depois os novos. Dá para responder virando o cartão ou em múltipla escolha. O que você erra volta amanhã; o que acerta volta cada vez mais tarde.</p></div>
         <span class="go">Revisar</span>
-      </a>
-      <a class="row" href="flashcards.html#quiz">
-        <span class="n">05</span>
-        <div><h3>Quiz</h3><p>Os mesmos cartões em múltipla escolha, com as alternativas que mais confundem na prova e a nota no fim da rodada.</p></div>
-        <span class="go">Testar</span>
       </a>
     </div>
   </section>
@@ -129,15 +117,15 @@ section{margin-top:clamp(36px,5vw,64px)}
     <h2 id="t-how">Como tirar mais proveito</h2>
     <div class="how">
       <div><b>Lembre antes de virar</b><p>Responda de cabeça e só depois confira. Errar e corrigir fixa muito mais que reler um resumo.</p></div>
-      <div><b>Comece pelos essenciais</b><p>São os temas que aparecem em quase toda prova. Depois passe para o conjunto completo.</p></div>
-      <div><b>Simulado vira cartão</b><p>Cada erro num simulado é uma regra que faltava. Revise aqui até acertar duas rodadas seguidas.</p></div>
+      <div><b>Pouco, todo dia</b><p>Vinte cartões por dia rendem mais que cem num fim de semana. Os essenciais aparecem primeiro.</p></div>
+      <div><b>Errou? Volte à aula</b><p>Cada erro é uma regra que faltava. Refaça a cola “para a prova” da aula do tema, que mostra o porquê com o diagrama.</p></div>
     </div>
   </section>
 </main>
 
 <footer class="wrap foot">
   <p>Projeto independente de estudo, sem vínculo com a Amazon Web Services. AWS e os nomes de serviços citados são marcas da Amazon.com, Inc. ou de suas afiliadas.</p>
-  <p>Os cartões são resumos escritos para estudo e não reproduzem questões da prova oficial. Confira sempre a documentação da AWS.</p>
+  <p>Os cartões foram escritos para estudo e não reproduzem questões da prova oficial. Confira sempre a documentação da AWS.</p>
 </footer>
 <script src="assets/cards.js"></script>
 <script src="assets/lessons-data.js"></script>
@@ -145,18 +133,17 @@ section{margin-top:clamp(36px,5vw,64px)}
 <script>
 {
   try{
-    const S=window.Study, cur=S.current(), s=cur.session, due=S.dueList().length, t=S.today();
+    const S=window.Study, cur=S.current(), s=cur.session, due=S.dayPending(), t=S.today();
     if(s){
       document.getElementById('hoje').hidden=false;
       document.getElementById('hWhen').textContent=(s.date===t?'Sessão de hoje':s.date<t?'Sessão pendente desde '+S.fmt(s.date):'Próxima sessão: '+S.fmt(s.date))+' · '+s.n+' de '+cur.plan.sessions.length;
       document.getElementById('hTitle').textContent=S.sessionTitle(s);
-      document.getElementById('hMeta').textContent=due?due+' cartões na revisão do dia':'Nenhum cartão vencido hoje';
-      document.getElementById('hDue').textContent=due?'Revisão do dia ('+due+')':'Revisão do dia';
+      document.getElementById('hMeta').textContent=due?due+' cartões para hoje (máximo de 20)':'Cartões do dia já feitos';
+      document.getElementById('hDue').textContent=due?'Cartões do dia ('+due+')':'Cartões do dia';
     }
   }catch(e){}
   try{
     document.getElementById('nCards').textContent=CARDS.length;
-    document.getElementById('nEss').textContent=CARDS.filter(c=>c.essencial).length;
     document.getElementById('nLessons').textContent=LESSONS.length;
   }catch(e){}
 }

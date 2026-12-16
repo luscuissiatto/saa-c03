@@ -13,23 +13,23 @@ const DOMAINS = [
 const domain = id => DOMAINS.find(d => d.id === id);
 
 /* Unidades de estudo, na ordem do plano. aulas = números das aulas animadas (1 = primeira);
-   interativas = aulas em aulas/; resumo = âncora em resumos.html. */
+   interativas = aulas passo a passo em aulas/. */
 const UNITS = [
-  { id: 'iam', d: 'seguro', t: 'IAM e avaliação de políticas', resumo: 'iam', aulas: [1], interativas: [{ href: 'aulas/politicas-iam.html', t: 'Por que meu Allow não funcionou?' }] },
-  { id: 'rede-segura', d: 'seguro', t: 'Rede segura: security group, NACL e endpoints', resumo: 'rede-segura', aulas: [2, 6] },
-  { id: 'cripto', d: 'seguro', t: 'Criptografia, certificados e segredos', resumo: 'cripto', aulas: [3] },
-  { id: 'deteccao', d: 'seguro', t: 'Registrar, detectar e proteger a borda', resumo: 'deteccao', aulas: [4] },
-  { id: 'desacoplar', d: 'resiliente', t: 'Desacoplar com filas, tópicos e eventos', resumo: 'desacoplar', aulas: [13] },
-  { id: 'bancos', d: 'resiliente', t: 'Bancos altamente disponíveis', resumo: 'bancos', aulas: [11] },
-  { id: 'dr', d: 'resiliente', t: 'Backup e recuperação de desastre', resumo: 'dr', aulas: [12] },
-  { id: 'escala', d: 'resiliente', t: 'Escalar e distribuir carga', resumo: 'escala', aulas: [15, 7, 9] },
-  { id: 'armazenamento', d: 'desempenho', t: 'Escolher o armazenamento certo', resumo: 'armazenamento', aulas: [16] },
-  { id: 'borda', d: 'desempenho', t: 'Rede global e borda', resumo: 'borda', aulas: [8, 5] },
-  { id: 'dados', d: 'desempenho', t: 'Dados, streaming e análise', resumo: 'dados', aulas: [14] },
-  { id: 'hibrido', d: 'desempenho', t: 'Híbrido e migração', resumo: 'hibrido', aulas: [10, 19] },
-  { id: 'compra-ec2', d: 'custo', t: 'Comprar computação mais barato', resumo: 'compra-ec2', aulas: [18] },
-  { id: 'custo-s3', d: 'custo', t: 'Custo de armazenamento e ciclo de vida', resumo: 'custo-s3', aulas: [17] },
-  { id: 'custo-rede', d: 'custo', t: 'Custo de rede, bancos e ferramentas de custo', resumo: 'custo-rede', aulas: [] }
+  { id: 'iam', d: 'seguro', t: 'IAM e avaliação de políticas', aulas: [1], interativas: [{ href: 'aulas/politicas-iam.html', t: 'Por que meu Allow não funcionou?' }] },
+  { id: 'rede-segura', d: 'seguro', t: 'Rede segura: security group, NACL e endpoints', aulas: [2, 6] },
+  { id: 'cripto', d: 'seguro', t: 'Criptografia, certificados e segredos', aulas: [3] },
+  { id: 'deteccao', d: 'seguro', t: 'Registrar, detectar e proteger a borda', aulas: [4] },
+  { id: 'desacoplar', d: 'resiliente', t: 'Desacoplar com filas, tópicos e eventos', aulas: [13] },
+  { id: 'bancos', d: 'resiliente', t: 'Bancos altamente disponíveis', aulas: [11] },
+  { id: 'dr', d: 'resiliente', t: 'Backup e recuperação de desastre', aulas: [12] },
+  { id: 'escala', d: 'resiliente', t: 'Escalar e distribuir carga', aulas: [15, 7, 9] },
+  { id: 'armazenamento', d: 'desempenho', t: 'Escolher o armazenamento certo', aulas: [16] },
+  { id: 'borda', d: 'desempenho', t: 'Rede global e borda', aulas: [8, 5] },
+  { id: 'dados', d: 'desempenho', t: 'Dados, streaming e análise', aulas: [14] },
+  { id: 'hibrido', d: 'desempenho', t: 'Híbrido e migração', aulas: [10, 19] },
+  { id: 'compra-ec2', d: 'custo', t: 'Comprar computação mais barato', aulas: [18] },
+  { id: 'custo-s3', d: 'custo', t: 'Custo de armazenamento e ciclo de vida', aulas: [17] },
+  { id: 'custo-rede', d: 'custo', t: 'Custo de rede e ferramentas de custo', aulas: [20] }
 ];
 
 /* ---------- datas locais (sem fuso: tudo em AAAA-MM-DD) ---------- */
@@ -52,7 +52,8 @@ const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
    Acertou um cartão que estava para hoje (ou novo): sobe uma caixa e só volta depois do intervalo.
    Acertar de novo um cartão que ainda não venceu não muda nada: o que fixa é lembrar depois de esquecer um pouco. */
 const SRS_KEY = 'saa-c03-revisao';
-const INTERVAL = [1, 1, 3, 7, 14, 30]; // dias até a próxima revisão, por caixa
+/* Com o limite de 20 por dia, o primeiro acerto já espera 2 dias: assim sobra espaço para cartões novos. */
+const INTERVAL = [1, 2, 4, 8, 15, 30]; // dias até a próxima revisão, por caixa
 const FIRM = 3; // a partir da caixa 3 o cartão conta como firme (acertou 3 vezes, com intervalo)
 const CARDS = global.CARDS || [];
 
@@ -76,10 +77,42 @@ function review(index, ok) {
   else return; // ainda não venceu: acertar de novo não adianta o cartão
   store(SRS_KEY, srs);
 }
+/* ---------- cartões do dia: no máximo 20 por dia ----------
+   Primeiro os que venceram (os mais atrasados antes), depois os novos (essenciais antes).
+   Cada resposta conta, no modo virar ou no de múltipla escolha. */
+const DAILY_MAX = 20;
+const DAY_KEY = 'saa-c03-dia';
+function dayState() {
+  const d = load(DAY_KEY, null);
+  return d && d.date === today() ? d : { date: today(), done: [] };
+}
+function markDay(index, ok) {
+  const d = dayState();
+  if (d.done.length >= DAILY_MAX || d.done.some(x => x.id === IDS[index])) return;
+  d.done.push({ id: IDS[index], ok: !!ok });
+  store(DAY_KEY, d);
+}
+const dayCount = () => dayState().done.length;
+const dayLeft = () => Math.max(0, DAILY_MAX - dayCount());
+function dayDone() { const ix = new Map(IDS.map((id, i) => [id, i])); return dayState().done.map(x => ({ i: ix.get(x.id), ok: x.ok })).filter(x => x.i !== undefined); }
+function dayQueue(dom) {
+  const answered = new Set(dayState().done.map(x => x.id)), t = today();
+  const pool = CARDS.map((c, i) => i).filter(i => !answered.has(IDS[i]));
+  /* os vencidos vêm de todos os domínios; o domínio escolhido vale para os novos */
+  const due = pool.filter(i => srs[IDS[i]] && srs[IDS[i]].due <= t)
+    .sort((a, b) => srs[IDS[a]].due.localeCompare(srs[IDS[b]].due) || srs[IDS[a]].b - srs[IDS[b]].b);
+  const fresh = pool.filter(i => !srs[IDS[i]] && (!dom || CARDS[i].dominio === dom))
+    .sort((a, b) => (CARDS[b].essencial - CARDS[a].essencial) || hash(t + IDS[a]).localeCompare(hash(t + IDS[b])));
+  return due.concat(fresh).slice(0, dayLeft());
+}
+/* quantos cartões a sessão de hoje ainda tem (vencidos + novos, até o limite) */
+const dayPending = dom => dayQueue(dom).length;
+const dueOn = date => CARDS.map((c, i) => i).filter(i => srs[IDS[i]] && srs[IDS[i]].due <= date).length;
+
 const cardState = i => srs[IDS[i]] || null;
 const isDue = i => { const s = srs[IDS[i]]; return !!s && s.due <= today(); };
 const dueList = () => CARDS.map((c, i) => i).filter(isDue);
-const resetReview = () => { srs = {}; store(SRS_KEY, srs); };
+const resetReview = () => { srs = {}; store(SRS_KEY, srs); store(DAY_KEY, null); };
 
 function domainProgress() {
   return DOMAINS.map(d => {
@@ -106,7 +139,7 @@ function studyDates({ start, exam, days }) {
   return out;
 }
 
-/* Divide as 15 unidades pelas sessões disponíveis. Os últimos ~20% (até 4) ficam para simulados por domínio.
+/* Divide as unidades pelas sessões disponíveis. Os últimos ~20% (até 4) ficam para simulados por domínio.
    Com sessões de sobra, cada domínio ganha reforço proporcional ao peso; com poucas, unidades vizinhas se juntam. */
 function buildPlan(settings = getSettings()) {
   const dates = studyDates(settings), n = dates.length;
@@ -145,27 +178,27 @@ function buildPlan(settings = getSettings()) {
 }
 
 const lessonTitle = n => ((global.LESSONS || [])[n - 1] || {}).t || `Aula ${n}`;
-/* Tarefas de uma sessão de cerca de 1 hora. */
+/* Tarefas de uma sessão: as aulas do tema e os cartões do dia (até 20). */
 function tasksFor(s) {
-  const t = [{ id: 'revisao', t: 'Revisão do dia nos flashcards', min: 10, href: 'flashcards.html?revisao=1' }];
+  const t = [];
+  const lessonsOf = us => [...new Set(us.flatMap(u => u.aulas))];
   if (s.type === 'unit') {
     s.units.forEach(u => {
-      t.push({ id: 'resumo-' + u.id, t: `Ler o resumo: ${u.t}`, min: s.units.length > 1 ? 8 : 15, href: `resumos.html#${u.resumo}` });
+      u.aulas.forEach(n => t.push({ id: `aula-${n}`, t: `Aula ${n}: ${lessonTitle(n)} (até a pergunta final)`, min: 5, href: `aulas.html#aula-${n}` }));
       (u.interativas || []).forEach((a, k) => t.push({ id: `int-${u.id}-${k}`, t: `Aula interativa: ${a.t}`, min: 15, href: a.href }));
-      u.aulas.forEach(n => t.push({ id: `aula-${n}`, t: `Aula animada: ${lessonTitle(n)}`, min: 3, href: `aulas.html#aula-${n}` }));
     });
-    t.push({ id: 'cartoes', t: `Flashcards de ${domain(s.d).short.toLowerCase()} (novos e errados)`, min: 15, href: `flashcards.html?dominio=${s.d}` });
+    t.push({ id: 'revisao', t: `Cartões do dia, até ${DAILY_MAX}: os que vencem hoje e novos de ${domain(s.d).short.toLowerCase()}`, min: 15, href: `flashcards.html?dominio=${s.d}` });
   } else if (s.type === 'reforco') {
-    t.push({ id: 'quiz', t: `Quiz de ${domain(s.d).short.toLowerCase()}, todos os cartões`, min: 25, href: `flashcards.html?dominio=${s.d}&modo=quiz&todos=1` });
-    t.push({ id: 'erros', t: 'Reler no resumo o tema de cada questão errada', min: 15, href: `resumos.html#${domain(s.d).id}` });
-    t.push({ id: 'cola', t: 'Abrir a cola “para a prova” das aulas do domínio', min: 10, href: 'aulas.html' });
+    const ns = lessonsOf(s.units);
+    t.push({ id: 'cola', t: `Refazer a cola “para a prova” e a pergunta das aulas ${ns.join(', ')}`, min: 4 * ns.length, href: `aulas.html#aula-${ns[0]}` });
+    t.push({ id: 'revisao', t: `Cartões do dia em múltipla escolha, foco em ${domain(s.d).short.toLowerCase()}`, min: 15, href: `flashcards.html?dominio=${s.d}&modo=quiz` });
   } else if (s.type === 'simulado') {
-    const ds = s.d.split('+');
-    ds.forEach(d => t.push({ id: 'quiz-' + d, t: `Simulado de ${domain(d).short.toLowerCase()}: quiz com todos os cartões`, min: ds.length > 1 ? 20 : 30, href: `flashcards.html?dominio=${d}&modo=quiz&todos=1` }));
-    t.push({ id: 'erros', t: 'Para cada erro: ler a explicação e o trecho do resumo', min: 15, href: 'resumos.html' });
+    const ds = s.d.split('+'), ns = lessonsOf(UNITS.filter(u => ds.includes(u.d)));
+    t.push({ id: 'revisao', t: `Cartões do dia em múltipla escolha: ${ds.map(d => domain(d).short.toLowerCase()).join(' e ')}`, min: 15, href: `flashcards.html?dominio=${ds[0]}&modo=quiz` });
+    t.push({ id: 'cola', t: `Para cada erro, refazer a cola da aula do tema (aulas ${ns.join(', ')})`, min: 20, href: `aulas.html#aula-${ns[0]}` });
   } else {
-    t.push({ id: 'pegadinhas', t: 'Ler as pegadinhas dos quatro domínios', min: 20, href: 'resumos.html#pegadinhas' });
-    t.push({ id: 'leve', t: 'Quiz leve dos essenciais e dormir cedo', min: 20, href: 'flashcards.html?modo=quiz' });
+    t.push({ id: 'cola', t: 'Passar pela cola “para a prova” de todas as aulas', min: 30, href: 'aulas.html#aula-1' });
+    t.push({ id: 'revisao', t: 'Cartões do dia e dormir cedo', min: 15, href: 'flashcards.html' });
   }
   return t;
 }
@@ -188,6 +221,7 @@ function current(plan = buildPlan()) {
 global.Study = Object.freeze({
   DOMAINS, UNITS, domain, today, addDays, diffDays, fmt, parse,
   cardId, review, cardState, isDue, dueList, domainProgress, resetReview, FIRM,
+  DAILY_MAX, dayQueue, dayPending, dayCount, dayLeft, dayDone, markDay, dueOn,
   getSettings, saveSettings, buildPlan, sessionTitle, taskKey, isDone, setDone, sessionDone, current
 });
 })(window);
